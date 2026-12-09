@@ -2,6 +2,7 @@
 
 | data | o que quebrou | menor correção | prompt \| infra |
 |---|---|---|---|
+| 09/12/2026 | Short do Semeru recusado como "arquivo repetido" sem estar no x3 nem no yt-pubx: registros antigos do histórico com `origem` relativa (`video-avatar.mp4`) eram resolvidos contra a pasta atual e casavam com o próprio vídeo novo | `ja_no_ytpubx` ignora origem relativa + teste | infra |
 | 27/11/2026 | login pelo painel 8231 não concluía: o Google volta só para localhost:8090 e o painel antigo quebrava com o state do x3 (int(state)) | o painel do x3 passou a escutar na 8090 (rota /api/auth/callback); painel antigo desligado, notifier dele migrado para `avisos.py` | infra |
 | 26/11/2026 | login do lives26 (Aventuras) vencido desde 08:00 (invalid_grant), nada publicado no dia; fila preservada | refazer o login do canal (Nei) | infra |
 | 26/11/2026 | Vídeo do lives10 (GOPda1uBHgU) saiu com um quadro do vídeo no lugar da capa pronta: o canal ficou marcado "sem permissão de capa" desde 20/11 pelo histórico antigo e nunca foi reconferido; 10 capas de clipes de 25/11 (Codex fora) foram gravadas como erro e esquecidas | "sem permissão" vence em 7 dias e as capas prontas que ficaram de fora voltam para a fila; erro de geração de capa de clipe vira dívida e vai primeiro | prompt |

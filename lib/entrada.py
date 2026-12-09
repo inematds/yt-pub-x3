@@ -63,7 +63,8 @@ def ja_no_ytpubx(canal, sha, arquivo):
                 return True
             continue
         o = os.path.expanduser(d.get('origem') or '')
-        if o and os.path.isfile(o) and os.path.getsize(o) == tam:
+        # Origem relativa não tem dono: resolvida contra a pasta atual, acusava o próprio vídeo novo (Semeru, 09/12/2026).
+        if o and os.path.isabs(o) and os.path.isfile(o) and os.path.getsize(o) == tam:
             if o not in cache:
                 cache[o] = midia.sha256([o])
             if cache[o] == sha:

@@ -621,6 +621,17 @@ class Revisao(Base):
             f.write(json.dumps({'canal': 'lives3', 'video_id': 'v', 'origem': o}) + '\n')
         self.assertEqual(self.varrer(), 0)
 
+    def test_origem_relativa_nao_acusa_o_proprio_video(self):
+        d = self.pasta()
+        with open(os.environ['X3_HISTORICO_YTPUBX'], 'w') as f:
+            f.write(json.dumps({'canal': 'lives3', 'video_id': 'v', 'origem': 'video.mp4'}) + '\n')
+        antes = os.getcwd()
+        os.chdir(d)
+        try:
+            self.assertFalse(entrada.ja_no_ytpubx('lives3', midia.sha256([f'{d}/video.mp4']), f'{d}/video.mp4'))
+        finally:
+            os.chdir(antes)
+
     def test_video_removido_nao_conta_como_repetido(self):
         d = self.pasta()
         sha = midia.sha256([f'{d}/video.mp4'])
