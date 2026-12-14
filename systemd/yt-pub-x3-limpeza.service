@@ -1,0 +1,11 @@
+[Unit]
+Description=yt-pub-x3: apaga do GitHub as cópias de mídia com mais de 4 semanas (inematds/yt-pubx)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/projetos/yt-pub-x3
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Só libera o aviso de falha pelo bot v3 (runner.avisar); este serviço não publica nada.
+Environment=X3_PUBLICAR=1
+ExecStart=/usr/bin/python3 %h/projetos/yt-pub-x3/scripts/limpar-releases.py --apagar
