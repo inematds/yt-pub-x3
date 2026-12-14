@@ -26,13 +26,16 @@ ALVO=$(( $(date +%s) + 600 ))
 ALVO=$(python3 "$M/intervalo.py" --conector metricool-inematds --marca "$MARCA" --alvo "$ALVO") || { echo "trava de 1 h não leu a agenda"; exit 1; }
 QUANDO=$(date -u -d "@$ALVO" +%Y-%m-%dT%H:%M:00)
 
-gh release view social -R "$REPO" >/dev/null 2>&1 || \
-  gh release create social -R "$REPO" --title "Vídeos para redes sociais" --notes "Cópias usadas pelo Metricool." >/dev/null
+# release nova por semana: teto de 1.000 arquivos por release no GitHub (lotou em 08/12/2026); igual ao publicar.sh de vídeo
+TAG="social-$(date +%G-s%V)"
+gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || \
+  gh release create "$TAG" -R "$REPO" --latest=false --title "Vídeos para redes sociais ($TAG)" --notes "Cópias usadas pelo Metricool." >/dev/null || \
+  gh release view "$TAG" -R "$REPO" >/dev/null 2>&1
 MEDIA=""; ARGS_MEDIA=(); n=0
 for f in "$@"; do
   n=$((n + 1)); e="${f##*.}"; nome="$(printf '%s-%02d.%s' "$HASH" "$n" "$e")"; cp "$f" "$T/$nome"
-  gh release upload social "$T/$nome" -R "$REPO" --clobber || { echo "falhou o envio da imagem"; exit 1; }
-  u=$(python3 "$M/auto/resolver_midia.py" "https://github.com/$REPO/releases/download/social/$nome") || exit 1
+  gh release upload "$TAG" "$T/$nome" -R "$REPO" --clobber || { echo "falhou o envio da imagem"; exit 1; }
+  u=$(python3 "$M/auto/resolver_midia.py" "https://github.com/$REPO/releases/download/$TAG/$nome") || exit 1
   MEDIA="$MEDIA\"$u\","; ARGS_MEDIA+=(--media "$u")
 done
 MEDIA="${MEDIA%,}"

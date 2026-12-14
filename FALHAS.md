@@ -2,6 +2,7 @@
 
 | data | o que quebrou | menor correção | prompt \| infra |
 |---|---|---|---|
+| 2026-12-14 | Nada saiu no Instagram nem no TikTok de 08/12 20:25 a 14/12: a release "social" do inematds/yt-pubx chegou a 1.000 arquivos (teto do GitHub) e o upload falhava com 422; o script saía antes do aviso, então falhou calado. 70 entregas em erro no x3 | release nova por semana (`social-AAAA-sNN`) no `publicar.sh` e no `metricool-imagens.sh` do x3 + aviso no v3 (1 por dia) quando a mídia falha | infra |
 | 09/12/2026 | Short do Semeru recusado como "arquivo repetido" sem estar no x3 nem no yt-pubx: registros antigos do histórico com `origem` relativa (`video-avatar.mp4`) eram resolvidos contra a pasta atual e casavam com o próprio vídeo novo | `ja_no_ytpubx` ignora origem relativa + teste | infra |
 | 27/11/2026 | login pelo painel 8231 não concluía: o Google volta só para localhost:8090 e o painel antigo quebrava com o state do x3 (int(state)) | o painel do x3 passou a escutar na 8090 (rota /api/auth/callback); painel antigo desligado, notifier dele migrado para `avisos.py` | infra |
 | 26/11/2026 | login do lives26 (Aventuras) vencido desde 08:00 (invalid_grant), nada publicado no dia; fila preservada | refazer o login do canal (Nei) | infra |
