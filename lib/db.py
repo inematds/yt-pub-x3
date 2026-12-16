@@ -100,11 +100,13 @@ E_CLIPE = "(NOT (i.largura>0 AND i.altura>0 AND i.largura<i.altura AND i.duracao
 
 
 def proxima(con, canal, destino, grupo=None):
-    """Próxima da fila normal. `grupo`: 'clipes', 'outros' ou None para todos."""
+    """Próxima da fila normal. `grupo`: 'clipes', 'outros' ou None para todos.
+
+    Vídeo novo passa na frente de corte de live (Nei, 16/12/2026); dentro de cada tipo, por ordem de chegada."""
     filtro = {'clipes': f'AND {E_CLIPE}', 'outros': f'AND NOT {E_CLIPE}'}.get(grupo, '')
     return con.execute(f"""SELECT e.* FROM entregas e JOIN itens i ON i.id=e.item_id
         WHERE e.canal=? AND e.destino=? AND e.status='aguardando' AND i.quando='fila' {filtro}
-        ORDER BY e.id LIMIT 1""", (canal, destino)).fetchone()
+        ORDER BY (i.tipo='clip'), e.id LIMIT 1""", (canal, destino)).fetchone()
 
 
 def vencidas(con, canal):

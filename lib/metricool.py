@@ -9,8 +9,13 @@ import subprocess
 import sys
 
 from . import config
-from .falhas import DEFINITIVO, FORMATO, TEMPORARIO, Falha
+from .falhas import CONECTOR, DEFINITIVO, FORMATO, TEMPORARIO, Falha
 
+
+# Erros que se repetem em todo vídeo até alguém ou o tempo resolver (14/12/2026: 218 tentativas em 75 vídeos).
+# O 422 genérico fica de fora: pode ser de um arquivo só, e pausar por ele prenderia a fila inteira atrás desse item.
+SEM_CAMINHO = re.compile(r'file_count|HTTP 401|Requires authentication|gh auth login|rate limit exceeded|'
+                         r'conta/conector não confirmado|marca não encontrada', re.I)
 
 
 def repo_midia():
@@ -95,6 +100,10 @@ def _rodar(cmd, env, rs):
     fim = saida.strip()[-300:]
     if r.returncode == 2:
         raise Falha(fim or 'Formato recusado', FORMATO)
+    achou = SEM_CAMINHO.search(saida)
+    if achou:
+        linha = next(x for x in saida.splitlines() if achou.group(0) in x)
+        raise Falha(linha.strip()[:300], CONECTOR)
     raise Falha(fim or f'publicador saiu com {r.returncode}', TEMPORARIO)
 
 

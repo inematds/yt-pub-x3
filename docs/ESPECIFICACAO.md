@@ -34,7 +34,7 @@ Automático: foto/carrossel só RS, sem gastar horário do YouTube; links saem d
 
 Partir de `~/projetos/yt-pub-livesx2` (`hub.py`, `lib/db.py`, `runner.py`, `canais.py`, `creds.py`, `youtube.py`, `entrada.py`), que nunca rodou em produção. **Não herdar:**
 
-1. Falha de OAuth ou 403 (`uploadLimitExceeded`, `quotaExceeded`) consumindo vídeo. Pausa o YouTube daquele canal com `retomar_em` (auth ~1 h, cota ~6 h); o vídeo fica aguardando, sem contar tentativa.
+1. Falha de OAuth ou 403 (`uploadLimitExceeded`, `quotaExceeded`) consumindo vídeo. Pausa o YouTube daquele canal com `retomar_em` (auth ~1 h, cota ~6 h); o vídeo fica aguardando, sem contar tentativa. Nas redes vale o mesmo (v0.21.5) para erro que se repete em todo vídeo: GitHub sem login, cheio ou no limite, e conector do Metricool não confirmado (pausa de 3 h).
 2. `release_stuck_jobs` recolocando `publicando` na fila (pode duplicar upload). Ao iniciar o hub, `enviando` vira **conferir**, sem reenvio automático.
 3. Tick serial. YouTube, RS e cortes rodam em trabalhadores separados; o Metricool pode esperar a vez de outro envio da mesma marca.
 

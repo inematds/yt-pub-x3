@@ -952,6 +952,33 @@ class Painel(Base):
         canais.definir_horarios('lives3', 'clipes', ['23:59'])
         self.assertEqual(canais.carregar()['lives3']['clipes']['horarios'], ['23:59'])
 
+    def test_video_passa_na_frente_do_corte(self):
+        for n, tipo in ((1, 'clip'), (2, 'clip'), (3, 'video'), (4, 'video')):
+            self.con.execute("INSERT INTO itens(canal,tipo,pasta,arquivos,titulo,descricao,sha256,origem,quando,criado_em,largura,altura,duracao) VALUES('lives3',?,'p','[]',?,'d',?,'o','fila','x',1920,1080,600)", (tipo, f't{n}', f's{n}'))
+            db.add_entrega(self.con, n, 'lives3', 'youtube')
+        ordem = []
+        while e := db.proxima(self.con, 'lives3', 'youtube', 'clipes'):
+            ordem.append(e['item_id']); db.concluir(self.con, e['id'], 'feito')
+        self.assertEqual(ordem, [3, 4, 1, 2])
+
+    def test_erro_do_caminho_das_redes_pausa_sem_gastar_tentativa(self):
+        def tipo(saida, cod=1):
+            r = subprocess.CompletedProcess([], cod, saida, '')
+            with mock.patch.object(metricool.subprocess, 'run', lambda *a, **k: r), self.assertRaises(Falha) as x:
+                metricool._rodar(['x'], {}, {'marca': 'm', 'blog_id': 1})
+            return x.exception.tipo
+        self.assertEqual(tipo('HTTP 422: Validation Failed\nfile_count limited to 1000 assets per release'), 'conector')
+        self.assertEqual(tipo('HTTP 401: Requires authentication'), 'conector')
+        self.assertEqual(tipo('HTTP 422: Validation Failed'), TEMPORARIO)   # pode ser de um arquivo só
+        self.assertEqual(tipo('HTTP 401', 2), 'formato')
+        self.con.execute("INSERT INTO itens(canal,tipo,pasta,arquivos,titulo,descricao,sha256,origem,quando,criado_em,largura,altura,duracao) VALUES('lives3','video','p','[]','t','d','s','o','fila','x',1080,1920,30)")
+        eid = db.add_entrega(self.con, 1, 'lives3', 'rs')
+        db.reivindicar(self.con, eid)
+        runner._tratar_falha(self.con, {'nome': 'lives3', 'max_tentativas': 1}, db.entrega(self.con, eid), Falha('HTTP 401', 'conector'), 1, 'r', lambda m: None)
+        e = db.entrega(self.con, eid)
+        self.assertEqual((e['status'], e['tentativas']), ('aguardando', 0))
+        self.assertGreater(db.estado_destino(self.con, 'lives3', 'rs')['retomar_em'], db.agora())
+
     def test_filas_mostra_itens_e_agendados(self):
         self.pasta(); self.varrer()
         futuro = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%dT%H:%M:%S')

@@ -349,7 +349,7 @@ def filas(con, canais, limite=30, busca='', tipo='', canal=''):
         ligado = c['ativo'] and runner.ligado(con, c, 'youtube')
         base = "FROM entregas e JOIN itens i ON i.id=e.item_id WHERE e.canal=? AND e.destino='youtube' AND e.status='aguardando'"
         linhas = con.execute(f"""SELECT i.titulo, i.origem, i.quando, i.largura, i.altura, i.duracao, {db.E_CLIPE} clipe {base}
-            ORDER BY e.id""", (nome,)).fetchall()
+            ORDER BY (i.quando='fila' AND i.tipo='clip'), e.id""", (nome,)).fetchall()
         total, n_clipes = len(linhas), sum(r['clipe'] for r in linhas)
         h_yt, h_clip = c['youtube']['horarios'], c['clipes']['horarios']
         # O horário depende da posição na fila inteira, por isso é calculado antes de filtrar.

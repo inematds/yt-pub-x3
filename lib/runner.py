@@ -5,9 +5,9 @@ import subprocess
 from datetime import datetime, timedelta
 
 from . import capas_clipes, config, cortes, db, enriquecer, entrada, ia, login, metricool, vigia, youtube
-from .falhas import AMBIGUO, AUTH, COTA, DEFINITIVO, FORMATO, Falha
+from .falhas import AMBIGUO, AUTH, CONECTOR, COTA, DEFINITIVO, FORMATO, Falha
 
-PAUSA = {AUTH: timedelta(hours=1), COTA: timedelta(hours=6)}
+PAUSA = {AUTH: timedelta(hours=1), COTA: timedelta(hours=6), CONECTOR: timedelta(hours=3)}
 RECUSA_CAPA = 'permissions to upload and set custom'   # texto do 403 do YouTube em canal sem capa personalizada
 SEM_CAPA = 'Canal sem permissão de capa personalizada no YouTube'
 FAIXAS = {'publicar': None, 'publicar_entrega': None, 'entrada': 'geral', 'capa': 'geral', 'sync_lives': 'geral', 'cortar': 'cortes', 'vigiar': 'geral', 'login': 'geral', 'enriquecer': 'geral', 'capas_gerar': 'geral', 'capas_subir': 'geral'}
@@ -100,7 +100,8 @@ def _tratar_falha(con, canal, e, f, tent, rot, log):
         retomar = (datetime.now() + PAUSA[f.tipo]).strftime('%Y-%m-%d %H:%M:%S')
         db.concluir(con, e['id'], 'aguardando', 'Destino pausado; o vídeo continua na fila', devolver=True)
         db.pausar_destino(con, canal['nome'], e['destino'], msg, retomar)
-        avisar(f"{canal['nome']}: {e['destino']} pausado até {retomar[:16]} ({f.tipo}). A fila foi preservada.", log)
+        avisar(f"{canal['nome']}: {e['destino']} pausado até {retomar[:16]} ({f.tipo}). A fila foi preservada."
+               + (f" Motivo: {msg[-160:]}" if f.tipo == CONECTOR else ''), log)
     elif f.tipo == FORMATO:
         db.concluir(con, e['id'], 'ignorado', msg)
     elif f.tipo == AMBIGUO:
