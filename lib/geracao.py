@@ -52,7 +52,7 @@ CATALOGO = [
     {'id': 'imersao', 'nome': 'Imersão diária (1 vídeo por canal)', 'projeto': 'imersao2026', 'tipo': 'agenda', 'imersao': True,
      'timers': [('imersao-diaria-pauta', 'pauta')], 'canais': [], 'nota': 'pauta 00:30 → trabalhadores geram → publica 16:00 no canal; até 10/12'},
     {'id': 'izabela', 'nome': 'Vigia Izabela (reel refeito com avatar)', 'projeto': 'wifi/vigia-izabela', 'tipo': 'agenda',
-     'timers': [('vigia-izabela', '')], 'canais': [('lives3', 'reel 9:16')], 'nota': '+ metritds FTD, INEMA.FTD e portal; só quando há reel novo'},
+     'timers': [('vigia-izabela', '')], 'canais': [('lives12', 'reel 9:16, 1º reel novo do dia'), ('lives8', 'reel 9:16, 2º reel novo do mesmo dia')], 'nota': '+ Metricool inema.tds, Telegram (INEMA.FTD no lives12, INEMA.VIBE no lives8) e portal; só quando há reel novo'},
     {'id': 'depoviral', 'nome': 'Depoviral (demitidos pela IA, react de caso real)', 'projeto': 'depoviral', 'tipo': 'agenda',
      'timers': [('depoviral-diario', '')], 'canais': [('lives1', 'react 9:16, sai 12:00'), ('lives3', 'react 9:16, sai 12:00')],
      'nota': '1 caso novo por dia, 2 versões; produz à noite e sai ao meio-dia seguinte; redes pelo x3 (FTD)'},
