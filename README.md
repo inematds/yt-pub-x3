@@ -27,6 +27,36 @@ Não instale, não mude e não publique nada. Mostre o plano, comece em simulaç
 
 **Para quem é:** quem já opera canais com automações e tem alguém técnico ou uma IA de código. Foi feito para a operação INEMA e precisa de adaptação em outra máquina. Se você agenda posts à mão no Metricool, provavelmente não precisa dele.
 
+## Quanto custa
+
+O guia e o kit são gratuitos. Você precisa de um computador Linux sempre ligado e, para os textos, as capas e os cortes automáticos, de uma assinatura de IA. Para as redes, precisa de conta no Metricool. Confira os preços nos sites oficiais. No padrão, a IA não cobra por uso.
+
+- **🧠 IA:** Escreve títulos e descrições, desenha capas e escolhe os trechos das lives. No padrão usa a assinatura do Codex e gasta o limite do seu plano.
+- **⚙️ Programa, sem IA:** Fila, horários, painel, avisos, corte do vídeo e transcrição rodam no seu computador, sem gastar o limite da IA.
+- **🔌 Serviço externo:** YouTube: tem cota diária de uso. Metricool: confira o plano no site oficial. GitHub: hospeda a mídia das redes. API de IA paga vem desligada.
+
+## O que vem no kit
+
+Este kit serve para publicar em vários canais a partir de uma fila só, com cada destino separado: se o YouTube falhar, as redes seguem, e você vê no painel o que precisa de atenção. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Fila de publicação](hub.py)**: publica um item por horário em cada destino do canal; começa em simulação, sem postar nada.
+- **[Entrada de conteúdo](lib/entrada.py)**: confere vídeo, foto ou carrossel, recusa arquivo repetido ou inválido e põe o que passou na fila do canal.
+- **[Painel no navegador](dashboard/server.py)**: mostra o que saiu, o que espera e o que deu erro; também muda horários e liga ou desliga cada destino.
+- **[Corte de lives](lib/cortes.py)**: separa a live por assunto com ajuda de IA, corta os clipes e os coloca na fila do canal.
+- **[Textos e capas por IA](lib/ia.py)**: pede ao Codex, a IA da OpenAI, os textos que faltam e a capa do vídeo deitado; usa programas à parte.
+- **[Alerta de poucas visualizações](lib/vigia.py)**: confere as visualizações de cada post e avisa quando ficam baixas; vem desligado em todos os canais.
+- **[Login do YouTube](lib/login.py)**: testa o acesso de cada canal ativo a cada 6 horas, avisa se venceu e deixa autorizar de novo pelo painel.
+
+**O que vem junto**
+
+- **[Ficha de canal](canais/_exemplo.yaml)**: serve de modelo para cada canal: horários, redes, cortes e capas; o canal nasce desligado.
+- **[Comandos de terminal](yt-pub-x3)**: põe conteúdo na fila, mostra a situação dos canais e traz canais e clipes de um sistema antigo compatível.
+- **[Avisos no Telegram](avisos.py)**: manda o link de cada vídeo publicado a quem está cadastrado no canal; precisa de um bot seu.
+- **[Modelos de serviço](systemd/)**: mostra como deixar a fila, o painel e os avisos rodando sozinhos no Linux; os caminhos pedem ajuste.
+- **[Testes automáticos](tests/test_x3.py)**: confere as regras da fila, das falhas e do painel com publicadores falsos, sem postar nada.
+
 ---
 
 ## Instalação técnica

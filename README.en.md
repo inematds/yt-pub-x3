@@ -27,6 +27,36 @@ Do not install, change, or publish anything. Show me the plan, start with a simu
 
 **Who it’s for:** people who already operate channels with automations and have a technical person or coding AI. It was built for INEMA’s operations and needs adapting for another computer. If you schedule posts manually in Metricool, you probably don’t need it.
 
+## How much it costs
+
+The guide and the kit are free. You need a Linux computer that's always on and, for the automatic text, thumbnails, and clips, an AI subscription. For social media, you need a Metricool account. Check pricing on the official sites. By default, the AI doesn't charge per use.
+
+- **🧠 AI:** Writes titles and descriptions, designs thumbnails, and picks the livestream segments. By default it uses your Codex subscription and counts against your plan's limit.
+- **⚙️ Software, no AI:** The queue, scheduled times, dashboard, notifications, video cutting, and transcription run on your computer, without using up your AI limit.
+- **🔌 External service:** YouTube: has a daily usage quota. Metricool: check the plan on the official site. GitHub: hosts the media for social media posts. The paid AI API is turned off by default.
+
+## What’s in the kit
+
+This kit helps you publish to multiple channels from a single queue, with each destination kept separate: if YouTube fails, social media keeps going, and the dashboard shows you what needs attention. Here’s what you get:
+
+**The main pieces**
+
+- **[Publishing queue](hub.py)**: publishes one item per scheduled time to each of the channel's destinations; starts in simulation mode, without posting anything.
+- **[Content intake](lib/entrada.py)**: checks the video, photo, or carousel, rejects duplicate or invalid files, and puts what passed into the channel's queue.
+- **[Browser dashboard](dashboard/server.py)**: shows what went out, what's waiting, and what failed; also changes scheduled times and turns each destination on or off.
+- **[Livestream clipping](lib/cortes.py)**: splits the livestream by topic with help from AI, cuts the clips, and adds them to the channel's queue.
+- **[AI-generated text and thumbnails](lib/ia.py)**: asks Codex, OpenAI's AI, for the missing text and the thumbnail for horizontal videos; uses separate programs.
+- **[Low view alert](lib/vigia.py)**: checks the views on each post and notifies you when they're low; comes turned off for all channels.
+- **[YouTube login](lib/login.py)**: tests each active channel's access every 6 hours, notifies you if it has expired, and lets you reauthorize from the dashboard.
+
+**What's included**
+
+- **[Channel profile](canais/_exemplo.yaml)**: serves as a template for each channel: scheduled times, social media, clips, and thumbnails; the channel starts out turned off.
+- **[Terminal commands](yt-pub-x3)**: adds content to the queue, shows the status of the channels, and imports channels and clips from a compatible older system.
+- **[Telegram notifications](avisos.py)**: sends the link to each published video to everyone registered for the channel; requires a bot of your own.
+- **[Service templates](systemd/)**: shows how to keep the queue, the dashboard, and the notifications running on their own on Linux; the paths need adjusting.
+- **[Automated tests](tests/test_x3.py)**: checks the rules for the queue, the failures, and the dashboard using fake publishers, without posting anything.
+
 ---
 
 ## Technical installation

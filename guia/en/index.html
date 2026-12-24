@@ -149,7 +149,7 @@
   .tbl th{font-family:Sora;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
   .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
   @media(max-width:600px){.tbl thead{display:none} .tbl tr{display:block;border-bottom:1px solid var(--line);padding:6px 0} .tbl tr:last-child{border-bottom:none} .tbl td{display:block;border:none;padding:4px 14px}}
-</style>
+/* lista do kit (D41) */.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}@media(max-width:820px){.duas{grid-template-columns:1fr}}.bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}.lista{list-style:none;margin:0;padding:0}.lista li{padding:12px 0;border-top:1px solid var(--line)}.lista li:first-child{border-top:none}.lista strong{font-weight:600;display:block}.lista span{color:var(--mut);font-size:.97rem}</style>
 </head>
 <body>
 
@@ -192,7 +192,7 @@
 
 <main>
 <section id="resumo" class="resumo"><div class="wrap">
-  <span class="chip">In a nutshell</span>
+  <span class="kicker chip">What this kit is for</span>
   <p><strong>yt-pub-x3 is a publishing queue for people who already automate multiple channels.</strong> Your automation sends in a video, photo, or carousel, and the system publishes to YouTube and schedules posts on social media through Metricool, a scheduling tool, at each channel's scheduled times. It also cuts livestreams into clips for YouTube. Vertical videos up to 3 minutes go to both; horizontal videos go only to YouTube. It was built for INEMA's operations: outside that setup, the social media part needs its own connector. It runs on a computer that's always on and requires a technical person or a coding AI.</p>
   <figure style="margin:22px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px -30px #000"><img src="../assets/banner-grade-en.jpg" alt="yt-pub-x3: one input, YouTube, social media through Metricool, livestream clips, per-destination status, and a per-channel dashboard" loading="lazy" style="width:100%;display:block"></figure>
 </div></section>
@@ -265,6 +265,59 @@
     <div class="card"><h3>🎚️ You set the threshold</h3><p>The alert starts disabled for every channel and only monitors posts published after you turn it on. The tab shows the median and how many posts would trigger an alert at the current threshold, so you can calibrate each channel. Automatic pausing also starts disabled: locking a destination doesn't stop the queue until you turn it on.</p></div>
   </div>
   <p class="fonte" style="margin-top:20px"><strong>What it doesn't do:</strong> it doesn't prove there was a shadowban; it only shows that a post performed far below normal. It also doesn't restore reach or change anything already published.</p>
+</div></section>
+
+<section id="custos"><style>#custos .cu-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:24px}#custos .cu-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}#custos .cu-c h3{margin:0 0 8px;font-size:1.05rem}#custos .cu-c p{margin:0;color:var(--mut)}#custos .cu-t{margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#custos table{width:100%;min-width:0;border-collapse:collapse;margin:0}#custos th,#custos td{text-align:left;vertical-align:top;padding:12px 14px;border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#custos tr:last-child td{border-bottom:0}#custos td:nth-child(n+3){color:var(--mut)}#custos .cu-n{margin-top:16px;color:var(--mut)}@media(max-width:640px){#custos tr:first-child{display:none}#custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}#custos tr:last-child{border-bottom:0}#custos td{display:block;padding:2px 0;border:0}#custos td:first-child{font-weight:700}#custos td:nth-child(n+3)::before{content:attr(data-l) ': ';font-weight:600}}#custos code{display:inline-block;max-width:100%;overflow-wrap:anywhere}</style><div class="wrap">
+<span class="kicker chip">How much it costs</span>
+<h2>What’s free and what uses AI</h2>
+<p class="sub">The guide and the kit are free. You need a Linux computer that's always on and, for the automatic text, thumbnails, and clips, an AI subscription. For social media, you need a Metricool account. Check pricing on the official sites. By default, the AI doesn't charge per use.</p>
+<div class="cu-g">
+<div class="cu-c"><h3>🧠 AI</h3><p>Writes titles and descriptions, designs thumbnails, and picks the livestream segments. By default it uses your Codex subscription and counts against your plan's limit.</p></div>
+<div class="cu-c"><h3>⚙️ Software, no AI</h3><p>The queue, scheduled times, dashboard, notifications, video cutting, and transcription run on your computer, without using up your AI limit.</p></div>
+<div class="cu-c"><h3>🔌 External service</h3><p>YouTube: has a daily usage quota. Metricool: check the plan on the official site. GitHub: hosts the media for social media posts. The paid AI API is turned off by default.</p></div>
+</div>
+<div class="cu-t"><table>
+<tr><th>Step</th><th>Who does it</th><th>What it uses</th><th>Where to change the model</th></tr>
+<tr><td data-l="Step">Receive the content, check it, and organize the queue</td><td data-l="Who does it">⚙️ program</td><td data-l="What it uses">nothing</td><td data-l="Where to change the model">doesn't use a model</td></tr>
+<tr><td data-l="Step">Write the title, description, and social media text (optional)</td><td data-l="Who does it">🧠 AI (Codex)</td><td data-l="What it uses">your plan's limit</td><td data-l="Where to change the model"><code>codex_modelo</code>, in the yt-pubx settings</td></tr>
+<tr><td data-l="Step">Create the thumbnail for the horizontal video (optional)</td><td data-l="Who does it">🧠 AI (Codex)</td><td data-l="What it uses">your plan's limit</td><td data-l="Where to change the model">in the external thumbnail generator, set in <code>X3_THUMBVIRAL</code></td></tr>
+<tr><td data-l="Step">Transcribe a livestream that has no captions</td><td data-l="Who does it">⚙️ program (local Whisper)</td><td data-l="What it uses">nothing</td><td data-l="Where to change the model">hardcoded</td></tr>
+<tr><td data-l="Step">Pick the livestream segments to clip (optional)</td><td data-l="Who does it">🧠 AI (Codex by default)</td><td data-l="What it uses">your plan's limit</td><td data-l="Where to change the model"><code>modelo</code>, in the <code>analise_cortes</code> step</td></tr>
+<tr><td data-l="Step">Publish to YouTube</td><td data-l="Who does it">🔌 YouTube API</td><td data-l="What it uses">YouTube's daily quota</td><td data-l="Where to change the model">doesn't use a model</td></tr>
+<tr><td data-l="Step">Schedule on social media</td><td data-l="Who does it">🔌 Metricool</td><td data-l="What it uses">check the plan on the official site</td><td data-l="Where to change the model">doesn't use a model</td></tr>
+<tr><td data-l="Step">Monitor, pause, and resend from the dashboard</td><td data-l="Who does it">🙋 you</td><td data-l="What it uses">nothing</td><td data-l="Where to change the model">doesn't use a model</td></tr>
+</table></div>
+<p class="cu-n">To use less AI, provide the text in <code>post.json</code> and a ready-made thumbnail in the folder; the model for clips is set in <code>scripts/ia.yaml</code>, and switching it there to <code>tipo: api</code> may result in per-use charges.</p>
+</div></section>
+
+<section id="kit"><div class="wrap">
+<span class="kicker chip">What’s in the kit</span>
+<h2>Everything you get, in one list</h2>
+<p class="sub">This kit helps you publish to multiple channels from a single queue, with each destination kept separate: if YouTube fails, social media keeps going, and the dashboard shows you what needs attention. You get everything in the list below. It lives in a single folder on an always-on Linux computer with Python; social media requires a Metricool account and its own connector.</p>
+<div class="duas">
+<div class="bloco">
+<h3>The main pieces</h3>
+<ul class="lista sim">
+<li><div><strong>Publishing queue</strong><span>publishes one item per scheduled time to each of the channel's destinations; starts in simulation mode, without posting anything.</span></div></li>
+<li><div><strong>Content intake</strong><span>checks the video, photo, or carousel, rejects duplicate or invalid files, and puts what passed into the channel's queue.</span></div></li>
+<li><div><strong>Browser dashboard</strong><span>shows what went out, what's waiting, and what failed; also changes scheduled times and turns each destination on or off.</span></div></li>
+<li><div><strong>Livestream clipping</strong><span>splits the livestream by topic with help from AI, cuts the clips, and adds them to the channel's queue.</span></div></li>
+<li><div><strong>AI-generated text and thumbnails</strong><span>asks Codex, OpenAI's AI, for the missing text and the thumbnail for horizontal videos; uses separate programs.</span></div></li>
+<li><div><strong>Low view alert</strong><span>checks the views on each post and notifies you when they're low; comes turned off for all channels.</span></div></li>
+<li><div><strong>YouTube login</strong><span>tests each active channel's access every 6 hours, notifies you if it has expired, and lets you reauthorize from the dashboard.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What's included</h3>
+<ul class="lista sim">
+<li><div><strong>Channel profile</strong><span>serves as a template for each channel: scheduled times, social media, clips, and thumbnails; the channel starts out turned off.</span></div></li>
+<li><div><strong>Terminal commands</strong><span>adds content to the queue, shows the status of the channels, and imports channels and clips from a compatible older system.</span></div></li>
+<li><div><strong>Telegram notifications</strong><span>sends the link to each published video to everyone registered for the channel; requires a bot of your own.</span></div></li>
+<li><div><strong>Service templates</strong><span>shows how to keep the queue, the dashboard, and the notifications running on their own on Linux; the paths need adjusting.</span></div></li>
+<li><div><strong>Automated tests</strong><span>checks the rules for the queue, the failures, and the dashboard using fake publishers, without posting anything.</span></div></li>
+</ul>
+</div>
+</div>
 </div></section>
 
 <section id="comecar"><div class="wrap">

@@ -27,6 +27,36 @@ No instales, no cambies ni publiques nada. Muéstrame el plan, empieza con una s
 
 **Para quién es:** para quienes ya operan canales con automatizaciones y cuentan con alguien técnico o una IA de código. Se creó para la operación de INEMA y requiere adaptación para otra computadora. Si programas publicaciones manualmente en Metricool, probablemente no lo necesitas.
 
+## Cuánto cuesta
+
+La guía y el kit son gratuitos. Necesitas una computadora Linux siempre encendida y, para los textos, las portadas y los clips automáticos, una suscripción de IA. Para las redes, necesitas una cuenta en Metricool. Consulta los precios en los sitios oficiales. De forma predeterminada, la IA no cobra por uso.
+
+- **🧠 IA:** Escribe títulos y descripciones, diseña portadas y elige los fragmentos de las transmisiones en vivo. De forma predeterminada usa la suscripción de Codex y consume el límite de tu plan.
+- **⚙️ Programa, sin IA:** La cola, los horarios, el panel, los avisos, el recorte del video y la transcripción funcionan en tu computadora, sin consumir el límite de la IA.
+- **🔌 Servicio externo:** YouTube: tiene una cuota diaria de uso. Metricool: consulta el plan en el sitio oficial. GitHub: aloja los archivos multimedia de las redes. La API de IA de pago viene desactivada.
+
+## Qué incluye el kit
+
+Este kit te ayuda a publicar en varios canales desde una sola cola, con cada destino separado: si YouTube falla, las redes siguen, y ves en el panel lo que necesita atención. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Cola de publicación](hub.py)**: publica un elemento por horario en cada destino del canal; empieza en simulación, sin publicar nada.
+- **[Entrada de contenido](lib/entrada.py)**: revisa el video, la foto o el carrusel, rechaza archivos repetidos o inválidos y pone lo que pasó en la cola del canal.
+- **[Panel en el navegador](dashboard/server.py)**: muestra lo que salió, lo que espera y lo que dio error; también cambia horarios y activa o desactiva cada destino.
+- **[Recorte de transmisiones en vivo](lib/cortes.py)**: separa la transmisión en vivo por tema con ayuda de IA, recorta los clips y los pone en la cola del canal.
+- **[Textos y portadas con IA](lib/ia.py)**: le pide a Codex, la IA de OpenAI, los textos que faltan y la portada del video horizontal; usa programas aparte.
+- **[Alerta de pocas visualizaciones](lib/vigia.py)**: revisa las visualizaciones de cada publicación y avisa cuando quedan bajas; viene desactivada en todos los canales.
+- **[Inicio de sesión de YouTube](lib/login.py)**: prueba el acceso de cada canal activo cada 6 horas, avisa si venció y permite autorizar de nuevo desde el panel.
+
+**Lo que viene incluido**
+
+- **[Ficha de canal](canais/_exemplo.yaml)**: sirve de plantilla para cada canal: horarios, redes, recortes y portadas; el canal nace desactivado.
+- **[Comandos de terminal](yt-pub-x3)**: ponen contenido en la cola, muestran el estado de los canales y traen canales y clips de un sistema antiguo compatible.
+- **[Avisos en Telegram](avisos.py)**: envía el enlace de cada video publicado a quienes están registrados en el canal; necesita un bot tuyo.
+- **[Plantillas de servicio](systemd/)**: muestran cómo dejar la cola, el panel y los avisos funcionando solos en Linux; las rutas requieren ajuste.
+- **[Pruebas automáticas](tests/test_x3.py)**: revisan las reglas de la cola, de las fallas y del panel con publicadores falsos, sin publicar nada.
+
 ---
 
 ## Instalación técnica

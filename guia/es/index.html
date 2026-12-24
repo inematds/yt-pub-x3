@@ -149,7 +149,7 @@
   .tbl th{font-family:Sora;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
   .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
   @media(max-width:600px){.tbl thead{display:none} .tbl tr{display:block;border-bottom:1px solid var(--line);padding:6px 0} .tbl tr:last-child{border-bottom:none} .tbl td{display:block;border:none;padding:4px 14px}}
-</style>
+/* lista do kit (D41) */.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}@media(max-width:820px){.duas{grid-template-columns:1fr}}.bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}.lista{list-style:none;margin:0;padding:0}.lista li{padding:12px 0;border-top:1px solid var(--line)}.lista li:first-child{border-top:none}.lista strong{font-weight:600;display:block}.lista span{color:var(--mut);font-size:.97rem}</style>
 </head>
 <body>
 
@@ -192,7 +192,7 @@
 
 <main>
 <section id="resumo" class="resumo"><div class="wrap">
-  <span class="chip">En una frase</span>
+  <span class="kicker chip">Para qué sirve este kit</span>
   <p><strong>yt-pub-x3 es una cola de publicación para quienes ya automatizan varios canales.</strong> Tu automatización entrega un video, una foto o un carrusel, y el sistema publica en YouTube y programa las publicaciones en las redes mediante Metricool, una herramienta de programación, en los horarios de cada canal. También recorta transmisiones en vivo en clips para YouTube. Los videos verticales de hasta 3 minutos van a ambos destinos; los horizontales, solo a YouTube. Se creó para la operación de INEMA: fuera de ella, la parte de redes necesita un conector propio. Funciona en una computadora siempre encendida y requiere a alguien técnico o una IA de programación.</p>
   <figure style="margin:22px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px -30px #000"><img src="../assets/banner-grade-es.jpg" alt="yt-pub-x3: una entrada, YouTube, redes mediante Metricool, recortes de transmisiones en vivo, estado por destino y panel por canal" loading="lazy" style="width:100%;display:block"></figure>
 </div></section>
@@ -265,6 +265,59 @@
     <div class="card"><h3>🎚️ Tú decides el límite</h3><p>La alerta comienza desactivada en todos los canales y solo revisa lo que se publique después de activarla. La pestaña muestra la mediana y cuántas publicaciones generarían una alerta con el límite actual, para que ajustes cada canal. La pausa automática también comienza desactivada: bloquear no detiene la cola hasta que la actives.</p></div>
   </div>
   <p class="fonte" style="margin-top:20px"><strong>Lo que no hace:</strong> no demuestra que haya habido shadowban, solo muestra que la publicación rindió muy por debajo de lo normal. Tampoco recupera el alcance ni modifica lo que ya se publicó.</p>
+</div></section>
+
+<section id="custos"><style>#custos .cu-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:24px}#custos .cu-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}#custos .cu-c h3{margin:0 0 8px;font-size:1.05rem}#custos .cu-c p{margin:0;color:var(--mut)}#custos .cu-t{margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#custos table{width:100%;min-width:0;border-collapse:collapse;margin:0}#custos th,#custos td{text-align:left;vertical-align:top;padding:12px 14px;border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#custos tr:last-child td{border-bottom:0}#custos td:nth-child(n+3){color:var(--mut)}#custos .cu-n{margin-top:16px;color:var(--mut)}@media(max-width:640px){#custos tr:first-child{display:none}#custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}#custos tr:last-child{border-bottom:0}#custos td{display:block;padding:2px 0;border:0}#custos td:first-child{font-weight:700}#custos td:nth-child(n+3)::before{content:attr(data-l) ': ';font-weight:600}}#custos code{display:inline-block;max-width:100%;overflow-wrap:anywhere}</style><div class="wrap">
+<span class="kicker chip">Cuánto cuesta</span>
+<h2>Qué es gratis y qué gasta IA</h2>
+<p class="sub">La guía y el kit son gratuitos. Necesitas una computadora Linux siempre encendida y, para los textos, las portadas y los clips automáticos, una suscripción de IA. Para las redes, necesitas una cuenta en Metricool. Consulta los precios en los sitios oficiales. De forma predeterminada, la IA no cobra por uso.</p>
+<div class="cu-g">
+<div class="cu-c"><h3>🧠 IA</h3><p>Escribe títulos y descripciones, diseña portadas y elige los fragmentos de las transmisiones en vivo. De forma predeterminada usa la suscripción de Codex y consume el límite de tu plan.</p></div>
+<div class="cu-c"><h3>⚙️ Programa, sin IA</h3><p>La cola, los horarios, el panel, los avisos, el recorte del video y la transcripción funcionan en tu computadora, sin consumir el límite de la IA.</p></div>
+<div class="cu-c"><h3>🔌 Servicio externo</h3><p>YouTube: tiene una cuota diaria de uso. Metricool: consulta el plan en el sitio oficial. GitHub: aloja los archivos multimedia de las redes. La API de IA de pago viene desactivada.</p></div>
+</div>
+<div class="cu-t"><table>
+<tr><th>Etapa</th><th>Quién lo hace</th><th>Qué gasta</th><th>Dónde se cambia el modelo</th></tr>
+<tr><td data-l="Etapa">Recibir el contenido, revisarlo y organizar la cola</td><td data-l="Quién lo hace">⚙️ programa</td><td data-l="Qué gasta">nada</td><td data-l="Dónde se cambia el modelo">no usa modelo</td></tr>
+<tr><td data-l="Etapa">Escribir el título, la descripción y el texto de las redes (opcional)</td><td data-l="Quién lo hace">🧠 IA (Codex)</td><td data-l="Qué gasta">límite de tu plan</td><td data-l="Dónde se cambia el modelo"><code>codex_modelo</code>, en la configuración de yt-pubx</td></tr>
+<tr><td data-l="Etapa">Crear la portada del video horizontal (opcional)</td><td data-l="Quién lo hace">🧠 IA (Codex)</td><td data-l="Qué gasta">límite de tu plan</td><td data-l="Dónde se cambia el modelo">en el generador de portadas externo, indicado en <code>X3_THUMBVIRAL</code></td></tr>
+<tr><td data-l="Etapa">Transcribir la transmisión en vivo que no tiene subtítulos</td><td data-l="Quién lo hace">⚙️ programa (Whisper local)</td><td data-l="Qué gasta">nada</td><td data-l="Dónde se cambia el modelo">fijo en el código</td></tr>
+<tr><td data-l="Etapa">Elegir los fragmentos de la transmisión en vivo para recortar (opcional)</td><td data-l="Quién lo hace">🧠 IA (Codex de forma predeterminada)</td><td data-l="Qué gasta">límite de tu plan</td><td data-l="Dónde se cambia el modelo"><code>modelo</code>, en la etapa <code>analise_cortes</code></td></tr>
+<tr><td data-l="Etapa">Publicar en YouTube</td><td data-l="Quién lo hace">🔌 API de YouTube</td><td data-l="Qué gasta">cuota diaria de YouTube</td><td data-l="Dónde se cambia el modelo">no usa modelo</td></tr>
+<tr><td data-l="Etapa">Programar en las redes sociales</td><td data-l="Quién lo hace">🔌 Metricool</td><td data-l="Qué gasta">consulta el plan en el sitio oficial</td><td data-l="Dónde se cambia el modelo">no usa modelo</td></tr>
+<tr><td data-l="Etapa">Dar seguimiento, pausar y reenviar desde el panel</td><td data-l="Quién lo hace">🙋 tú</td><td data-l="Qué gasta">nada</td><td data-l="Dónde se cambia el modelo">no usa modelo</td></tr>
+</table></div>
+<p class="cu-n">Para consumir menos IA, entrega los textos en el <code>post.json</code> y la portada lista en la carpeta; el modelo de los clips está en <code>scripts/ia.yaml</code>, y cambiarlo ahí a <code>tipo: api</code> puede generar cobros por uso.</p>
+</div></section>
+
+<section id="kit"><div class="wrap">
+<span class="kicker chip">Qué incluye el kit</span>
+<h2>Todo lo que recibes, en una lista</h2>
+<p class="sub">Este kit te ayuda a publicar en varios canales desde una sola cola, con cada destino separado: si YouTube falla, las redes siguen, y ves en el panel lo que necesita atención. Para eso, recibes todo lo que está en la lista de abajo. Queda en una sola carpeta, en una computadora Linux siempre encendida con Python; las redes requieren una cuenta en Metricool y un conector propio.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Las piezas principales</h3>
+<ul class="lista sim">
+<li><div><strong>Cola de publicación</strong><span>publica un elemento por horario en cada destino del canal; empieza en simulación, sin publicar nada.</span></div></li>
+<li><div><strong>Entrada de contenido</strong><span>revisa el video, la foto o el carrusel, rechaza archivos repetidos o inválidos y pone lo que pasó en la cola del canal.</span></div></li>
+<li><div><strong>Panel en el navegador</strong><span>muestra lo que salió, lo que espera y lo que dio error; también cambia horarios y activa o desactiva cada destino.</span></div></li>
+<li><div><strong>Recorte de transmisiones en vivo</strong><span>separa la transmisión en vivo por tema con ayuda de IA, recorta los clips y los pone en la cola del canal.</span></div></li>
+<li><div><strong>Textos y portadas con IA</strong><span>le pide a Codex, la IA de OpenAI, los textos que faltan y la portada del video horizontal; usa programas aparte.</span></div></li>
+<li><div><strong>Alerta de pocas visualizaciones</strong><span>revisa las visualizaciones de cada publicación y avisa cuando quedan bajas; viene desactivada en todos los canales.</span></div></li>
+<li><div><strong>Inicio de sesión de YouTube</strong><span>prueba el acceso de cada canal activo cada 6 horas, avisa si venció y permite autorizar de nuevo desde el panel.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Lo que viene incluido</h3>
+<ul class="lista sim">
+<li><div><strong>Ficha de canal</strong><span>sirve de plantilla para cada canal: horarios, redes, recortes y portadas; el canal nace desactivado.</span></div></li>
+<li><div><strong>Comandos de terminal</strong><span>ponen contenido en la cola, muestran el estado de los canales y traen canales y clips de un sistema antiguo compatible.</span></div></li>
+<li><div><strong>Avisos en Telegram</strong><span>envía el enlace de cada video publicado a quienes están registrados en el canal; necesita un bot tuyo.</span></div></li>
+<li><div><strong>Plantillas de servicio</strong><span>muestran cómo dejar la cola, el panel y los avisos funcionando solos en Linux; las rutas requieren ajuste.</span></div></li>
+<li><div><strong>Pruebas automáticas</strong><span>revisan las reglas de la cola, de las fallas y del panel con publicadores falsos, sin publicar nada.</span></div></li>
+</ul>
+</div>
+</div>
 </div></section>
 
 <section id="comecar"><div class="wrap">
