@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -22,8 +23,34 @@ nome, c = yp.canal(cfg, {'lives25': 'espanhol', 'lives26': 'aventuras'}.get(p['c
 modelo = cfg.get('codex_modelo', '')
 pasta = p.get('pasta') or os.getcwd()
 
-# A capa saiu daqui (v0.7.0): é a thumb viral do Codex em lib/ia.py, com o texto desenhado na arte.
-if p.get('acao') == 'enriquecer':
+
+def capa():
+    """Capa pela Agnes: o motor de textos escolhe o gancho e a cena, a Agnes desenha sem texto, o yt-pubx compõe a manchete."""
+    txt = yp.codex(f'''Você cria a capa (thumbnail 16:9) de um vídeo do YouTube em português do Brasil.
+Vídeo: "{p['titulo']}"
+Do que trata: {p.get('descricao') or '(só o título)'}
+
+Responda SOMENTE um JSON com:
+- "gancho": 2 a 4 palavras em português do Brasil, ortografia exata com acentos, sem ponto final: curiosidade, choque, número ou promessa que o vídeo cumpre. Não invente número nem fato.
+- "cena": prompt em INGLÊS (até 70 palavras) de UMA cena forte e simples, um assunto só, fotográfica, cores naturais: sujeito principal grande no lado DIREITO, lado esquerdo e base escuros e vazios. Sem pessoas. Sem telas, papéis, placas ou objetos que tragam escrita, e não mencione texto nem letras. Se houver robô: humanoide industrial realista estilo Tesla Optimus, com visor preto na cabeça.''', pasta, modelo)
+    d = json.loads(re.search(r'\{.*\}', txt, re.S).group(0))
+    gancho, cena = d['gancho'].strip(), d['cena'].strip()
+    if not cena or not 1 <= len(gancho.split()) <= 6:
+        raise SystemExit(f'gancho ou cena fora do pedido: {gancho!r}')
+    arte = os.path.join(pasta, 'arte-agnes.png')
+    cmd = os.environ.get('INEMA_IMAGEM_CMD') or os.path.expanduser('~/projetos/wifi/scripts/inema-imagem')
+    r = subprocess.run([cmd, '--criar', '--motor', 'agnes', '--pronto', '--tamanho', '1280x720', '-o', arte],
+                       input=cena, capture_output=True, text=True, timeout=1700)
+    if r.returncode:
+        raise SystemExit((r.stderr or r.stdout).strip()[-300:])
+    yp.compor_thumb(arte, gancho, c.get('thumb', {}), p['saida'])
+    return {'capa': p['saida'], 'gancho': gancho, 'cena': cena}
+
+
+# A capa do Codex é a thumb viral em lib/ia.py, com o texto desenhado na arte; aqui só a da Agnes.
+if p.get('acao') == 'capa':
+    print(json.dumps(capa(), ensure_ascii=False))
+elif p.get('acao') == 'enriquecer':
     txt = yp.codex(p['contexto'], pasta, modelo)
     print(json.dumps(json.loads(re.search(r'\{.*\}', txt, re.S).group(0)), ensure_ascii=False))
 elif p['tipo'] in ('foto', 'carrossel'):

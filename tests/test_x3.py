@@ -21,7 +21,7 @@ sys.path.insert(0, RAIZ)
 sys.path.insert(0, os.path.join(RAIZ, 'dashboard'))
 import hub  # noqa: E402
 import server  # noqa: E402
-from lib import canais, capas_clipes, cortes, creds, db, enriquecer, entrada, importar, login, metricool, midia, migrar, painel, runner, vigia, youtube  # noqa: E402
+from lib import canais, capas_clipes, cortes, creds, db, enriquecer, entrada, ia, importar, login, metricool, midia, migrar, painel, runner, vigia, youtube  # noqa: E402
 from lib.falhas import AMBIGUO, AUTH, COTA, DEFINITIVO, TEMPORARIO, Falha  # noqa: E402
 
 VERT = (1080, 1920, 55.0)
@@ -34,7 +34,8 @@ class Base(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.t, True)
         amb = {'X3_DB': f'{self.t}/d/x3.db', 'X3_ENTRADA': f'{self.t}/entrada', 'X3_CANAIS': f'{self.t}/canais', 'X3_ACERVO': f'{self.t}/acervo',
                'X3_RECUSADOS': f'{self.t}/rec', 'X3_HISTORICO_YTPUBX': f'{self.t}/hist.jsonl', 'X3_LEGADO': f'{self.t}/legado', 'X3_PUBLICAR': '1',
-               'X3_LOGIN_DIR': f'{self.t}/login', 'X3_CATALOGO': f'{self.t}/catalogo'}
+               'X3_LOGIN_DIR': f'{self.t}/login', 'X3_CATALOGO': f'{self.t}/catalogo', 'INEMA_MODELOS_ENV': f'{self.t}/modelos.env',
+               'INEMA_IMAGEM_MOTOR__X3': '', 'INEMA_IMAGEM_RESERVA': ''}
         p = mock.patch.dict(os.environ, amb)
         p.start()
         self.addCleanup(p.stop)
@@ -341,6 +342,31 @@ class Capa(Base):
             self.assertEqual(runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p'), f'{self.t}/p/capa-x3/capa.jpg')
         with self._gerador(False), self.assertRaises(RuntimeError):
             runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/q')
+
+    def _agnes(self, falha=None):
+        def chamar(pedido, tempo=0):
+            if falha:
+                raise RuntimeError(falha)
+            open(pedido['saida'], 'w').write('agnes')
+            return {}
+        return mock.patch.object(ia, '_chamar', side_effect=chamar)
+
+    def test_capa_pela_agnes_quando_escolhida_nao_chama_o_codex(self):
+        with mock.patch.dict(os.environ, {'INEMA_IMAGEM_MOTOR__X3': 'agnes'}), self._agnes() as a, \
+             mock.patch.object(ia, 'capa_codex', side_effect=AssertionError('chamou o Codex')):
+            self.assertEqual(runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p'), f'{self.t}/p/capa-x3/capa.jpg')
+        self.assertEqual(a.call_args.args[0]['acao'], 'capa')
+        with mock.patch.dict(os.environ, {'INEMA_IMAGEM_MOTOR__X3': 'agnes'}), self._agnes('503'), self.assertRaises(RuntimeError):
+            runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p')
+        self.assertFalse(os.path.exists(f'{self.t}/p/capa-x3/capa.jpg'))  # a capa antiga não passa por nova
+
+    def test_codex_falhou_a_reserva_agnes_assume_so_se_definida(self):
+        with self._gerador(False), self._agnes() as a:
+            with self.assertRaises(RuntimeError):
+                runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p')
+            a.assert_not_called()
+            with mock.patch.dict(os.environ, {'INEMA_IMAGEM_RESERVA': 'agnes:agnes-image-2.1-flash'}):
+                self.assertTrue(runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p').endswith('capa.jpg'))
 
 
 class Cortes(Base):

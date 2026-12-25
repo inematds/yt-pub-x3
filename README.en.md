@@ -94,7 +94,7 @@ python3 dashboard/server.py 8090               # http://127.0.0.1:8090
 | 6 | Validate: format, duplicates, and text | automatic; `contexto` uses Codex | ⚙️ hub · 🤖 Codex |
 | 7 | Cut livestreams into clips for channels with clips enabled | automatic | ⚙️ hub · 🤖 AI in `scripts/ia.yaml` |
 | 8 | Publish 1 item per scheduled time, separately for each destination | automatic | ⚙️ hub |
-| 9 | Add a cover image with Codex when allowed | automatic | ⚙️ hub · 🤖 Codex |
+| 9 | Add a cover image when allowed (Codex or Agnes, set in `INEMA_IMAGEM_MOTOR__X3`) | automatic | ⚙️ hub · 🤖 Codex or Agnes |
 | 10 | Monitor, pause, skip, or resend | `http://127.0.0.1:8090` (rede: `http://<ip>:8090`, com senha) | 🧠 Nei |
 
 ## What to put in the folder
@@ -131,7 +131,7 @@ entrada/lives4/2026-11-18-enxame/
 | Failure during upload | Goes to **Review**; never resends automatically |
 | 16:9 video of 3 min or more, or vertical video that is too long | Social networks are marked **Skipped** |
 | Duplicate file or invalid folder | **Rejected**, with the reason, in `data/recusados/` |
-| Codex did not create the cover image | Video goes out without a cover image, and the dashboard marks it as pending |
+| The cover image was not created | Video goes out without a cover image, and the dashboard marks it as pending; with `capas_clipes` enabled for the channel, x3 tries again every night |
 
 ## Tests
 

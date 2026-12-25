@@ -94,7 +94,7 @@ python3 dashboard/server.py 8090               # http://127.0.0.1:8090
 | 6 | Validar: formato, repetición y textos | automático; `contexto` usa Codex | ⚙️ hub · 🤖 Codex |
 | 7 | Recortar transmisiones en vivo para crear clips, en los canales con recortes activados | automático | ⚙️ hub · 🤖 IA de `scripts/ia.yaml` |
 | 8 | Publicar 1 elemento por horario, por separado para cada destino | automático | ⚙️ hub |
-| 9 | Aplicar la portada con Codex cuando esté permitido | automático | ⚙️ hub · 🤖 Codex |
+| 9 | Aplicar la portada cuando esté permitido (Codex o Agnes, en `INEMA_IMAGEM_MOTOR__X3`) | automático | ⚙️ hub · 🤖 Codex o Agnes |
 | 10 | Revisar, pausar, omitir o volver a enviar | `http://127.0.0.1:8090` (rede: `http://<ip>:8090`, com senha) | 🧠 Nei |
 
 ## Qué colocar en la carpeta
@@ -131,7 +131,7 @@ entrada/lives4/2026-11-18-enxame/
 | Interrupción durante la carga | Pasa a **Revisar**; nunca se vuelve a enviar automáticamente |
 | Video 16:9 de 3 min o más, o vertical demasiado largo | Las redes quedan como **Omitido** |
 | Archivo repetido o carpeta no válida | **Rechazado**, con el motivo, en `data/recusados/` |
-| Codex no creó la portada | El video se publica sin portada y el panel la marca como pendiente |
+| No se creó la portada | El video se publica sin portada y el panel la marca como pendiente; con `capas_clipes` activado en el canal, x3 lo intenta de nuevo cada madrugada |
 
 ## Pruebas
 
