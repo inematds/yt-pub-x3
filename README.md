@@ -138,7 +138,7 @@ entrada/lives4/2026-11-18-enxame/
 | Limite ou cota do YouTube | Igual, com pausa de 6 h |
 | Rede temporária | Até 3 tentativas, depois erro |
 | Queda durante o upload | Vai para **Conferir**; nunca reenvia sozinho |
-| Vídeo 16:9 com 3 min ou mais, ou vertical longo demais | Redes ficam como **Ignorado** |
+| Vídeo 16:9 (salvo se liberado com `--redes-16x9` ou `liberar-16x9`, com menos de 3 min), ou vertical com mais de 3 min | Redes ficam como **Ignorado** |
 | Arquivo repetido ou pasta inválida | **Recusado**, com o motivo, em `data/recusados/` |
 | A capa não saiu | Vídeo sai sem capa e o painel marca pendente; com `capas_clipes` ligado no canal, o x3 tenta de novo toda madrugada |
 | YouTube recusa capa personalizada no canal (403) | Canal marcado "sem permissão"; o x3 não gasta mais Codex com capa ali |

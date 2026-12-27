@@ -129,7 +129,7 @@ entrada/lives4/2026-11-18-enxame/
 | Límite o cuota de YouTube | Igual, con una pausa de 6 h |
 | Falla temporal de una red | Hasta 3 intentos; después, error |
 | Interrupción durante la carga | Pasa a **Revisar**; nunca se vuelve a enviar automáticamente |
-| Video 16:9 de 3 min o más, o vertical demasiado largo | Las redes quedan como **Omitido** |
+| Video 16:9 (salvo si se libera con `--redes-16x9` o `liberar-16x9`, con menos de 3 min), o vertical de más de 3 min | Las redes quedan como **Omitido** |
 | Archivo repetido o carpeta no válida | **Rechazado**, con el motivo, en `data/recusados/` |
 | No se creó la portada | El video se publica sin portada y el panel la marca como pendiente; con `capas_clipes` activado en el canal, x3 lo intenta de nuevo cada madrugada |
 

@@ -129,7 +129,7 @@ entrada/lives4/2026-11-18-enxame/
 | YouTube limit or quota | Same, with a 6 h pause |
 | Temporary social network failure | Up to 3 attempts, then an error |
 | Failure during upload | Goes to **Review**; never resends automatically |
-| 16:9 video of 3 min or more, or vertical video that is too long | Social networks are marked **Skipped** |
+| 16:9 video (unless released with `--redes-16x9` or `liberar-16x9`, under 3 min), or vertical video over 3 min | Social networks are marked **Skipped** |
 | Duplicate file or invalid folder | **Rejected**, with the reason, in `data/recusados/` |
 | The cover image was not created | Video goes out without a cover image, and the dashboard marks it as pending; with `capas_clipes` enabled for the channel, x3 tries again every night |
 

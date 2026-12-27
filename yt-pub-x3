@@ -10,7 +10,7 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from lib import VERSION, canais as canais_mod, config, cortes, db, entrada, importar, midia, migrar  # noqa: E402
+from lib import VERSION, canais as canais_mod, config, cortes, db, entrada, importar, metricool, midia, migrar  # noqa: E402
 
 
 def canal(nome):
@@ -64,6 +64,28 @@ def esperar(a):
     esperar_item(a.item, a.segundos)
 
 
+def liberar_16x9(a):
+    con = db.connect()
+    e = db.entrega(con, a.entrega)
+    if not e or e['destino'] != 'rs':
+        sys.exit('entrega de redes não encontrada')
+    it = db.item(con, e['item_id'])
+    motivo = metricool.formato(it, canal(e['canal'])['rs'], True)
+    if motivo:
+        sys.exit(motivo)
+    p = os.path.join(it['pasta'], 'post.json')
+    try:
+        with open(p, encoding='utf-8') as f:
+            post = json.load(f)
+    except (OSError, ValueError):
+        post = {}
+    post['redes_16x9'] = True
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(post, f, ensure_ascii=False)
+    os.replace(p + '.tmp', p)
+    print('na fila das redes' if e['status'] == 'aguardando' or db.acao(con, a.entrega, 'reenviar') else 'liberado, mas o estado não mudou: ' + e['status'])
+
+
 def enviar_arquivo(a):
     """Para os produtores: recebe o vídeo pronto e entrega na fila do canal. O arquivo original fica intacto."""
     c = canal(a.canal)
@@ -84,7 +106,7 @@ def enviar_arquivo(a):
         contexto = '\n\n'.join([a.contexto or ''] + [open(x, encoding='utf-8').read() for x in a.contexto_arquivo]).strip()
         post = {'tipo': 'video', 'titulo': a.titulo or '', 'descricao': a.descricao or '', 'contexto': contexto,
                 'tags': [t.strip() for t in a.tags.split(',') if t.strip()], 'sem_capa': a.sem_capa,
-                'quando': a.quando, 'origem': a.origem or 'produtor'}
+                'quando': a.quando, 'origem': a.origem or 'produtor', 'redes_16x9': a.redes_16x9}
         with open(os.path.join(pasta, 'post.json'), 'w', encoding='utf-8') as f:
             json.dump(post, f, ensure_ascii=False)
         con = db.connect()
@@ -204,12 +226,16 @@ p.add_argument('--contexto-arquivo', action='append', default=[])
 p.add_argument('--quando', default='fila', help='fila (padrão) ou AAAA-MM-DD HH:MM; "agora" vira fila')
 p.add_argument('--sem-capa', action='store_true')
 p.add_argument('--esperar', type=int, help='segundos esperando o YouTube; imprime "Publicado: <url>"')
+p.add_argument('--redes-16x9', action='store_true', help='manda este 16:9 (menos de 3 min) também às redes; só quando o Nei pedir')
 p.add_argument('--so-youtube', action='store_true', help='ignorado: todo vídeo vai às duas filas')
 p.set_defaults(f=enviar_arquivo)
 p = sub.add_parser('esperar', help='espera a publicação de um item no YouTube')
 p.add_argument('item', type=int)
 p.add_argument('--segundos', type=int, default=0)
 p.set_defaults(f=esperar)
+p = sub.add_parser('liberar-16x9', help='o Nei pediu: põe nas redes um 16:9 (menos de 3 min) que está Ignorado')
+p.add_argument('entrega', type=int, help='número da entrega de redes')
+p.set_defaults(f=liberar_16x9)
 sub.add_parser('status').set_defaults(f=status)
 p = sub.add_parser('fila')
 p.add_argument('canal')

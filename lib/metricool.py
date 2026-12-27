@@ -39,17 +39,30 @@ def publicador_pub2():
     return os.environ.get('X3_METRICOOL_PUB2') or os.path.join(config.ROOT, 'scripts', 'metricool-pub2.py')
 
 
-def formato(item, rs):
-    """Motivo pelo qual o item não serve para as redes, ou ''."""
+SO_SHORT = 'Nas redes só vai Short; 16:9 só quando o Nei pedir'
+
+
+def liberado_16x9(item):
+    """16:9 só vai às redes com `redes_16x9: true` no post.json do item (Nei, 27/12/2026)."""
+    try:
+        with open(os.path.join(item['pasta'], 'post.json'), encoding='utf-8') as f:
+            return json.load(f).get('redes_16x9') is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def formato(item, rs, liberado=None):
+    """Motivo pelo qual o item não serve para as redes, ou ''. `liberado`: o Nei pediu este 16:9 nas redes."""
     if item['tipo'] in ('foto', 'carrossel'):
         return ''
-    if item['largura'] >= item['altura']:  # Nei, 18/11/2026: 16:9 com menos de 3 min também vai às redes
+    if item['largura'] >= item['altura']:  # Nei, 27/12/2026: nas redes só Short; antes, 16:9 com menos de 3 min também ia
+        if not (liberado_16x9(item) if liberado is None else liberado):
+            return SO_SHORT
         if 0 < item['duracao'] < 180:
             return ''
         return 'Vídeo 16:9 só vai às redes com menos de 3 min'
-    limite = 180 if 'instagram' in rs['redes'] else 600
-    if item['duracao'] > limite:
-        return f'Passa de {limite} s'
+    if item['duracao'] > 180:
+        return 'Passa de 180 s'
     return ''
 
 

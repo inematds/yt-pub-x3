@@ -82,7 +82,7 @@ def _sem_links(pasta):
             raise Recusa(f'link não permitido: {n}')
 
 
-def criar_entregas(con, item_id, canal, pede):
+def criar_entregas(con, item_id, canal, pede, liberado=None):
     """Uma entrega por destino que faz sentido para o tipo do item."""
     it = db.item(con, item_id)
     nome = canal['nome']
@@ -90,7 +90,7 @@ def criar_entregas(con, item_id, canal, pede):
         db.add_entrega(con, item_id, nome, 'youtube')
     if 'rs' in pede:
         rs = canal['rs']
-        motivo = 'Canal sem RS' if not rs['provedor'] else (metricool.formato(it, rs) if rs['provedor'] in metricool.PUBLICADORES else '')
+        motivo = 'Canal sem RS' if not rs['provedor'] else (metricool.formato(it, rs, liberado) if rs['provedor'] in metricool.PUBLICADORES else '')
         if rs['so_imagens'] and it['tipo'] in ('video', 'clip'):
             motivo = 'Nas redes este canal só publica foto e carrossel'
         db.add_entrega(con, item_id, nome, 'rs', 'ignorado' if motivo else 'aguardando', motivo)
@@ -187,7 +187,7 @@ def enfileirar_pasta(con, canal, origem, escrever=None, simular=False):
                               capa_status='nao_leva' if p.get('sem_capa') else capa_inicial(tipo, capa, l, a, d), legenda=leg if tem_leg else '',
                               sha256=sha, origem=str(p.get('origem') or 'entrada'), quando=quando,
                               largura=l, altura=a, duracao=d)
-        criar_entregas(con, item_id, canal, list(dict.fromkeys(pede)))
+        criar_entregas(con, item_id, canal, list(dict.fromkeys(pede)), p.get('redes_16x9') is True)
         shutil.move(origem, destino)
         con.execute('COMMIT')
     except Exception:

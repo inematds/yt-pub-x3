@@ -28,7 +28,7 @@ Por que existe: em 17/11, 26 Shorts agendados dos lives não foram ao Metricool.
 
 Mínimo: arquivo + `tipo`; vídeo com `titulo`+`descricao` ou `contexto`; foto/carrossel com `texto_rs` ou `contexto`.
 
-Automático: foto/carrossel só RS, sem gastar horário do YouTube; links saem do texto RS; 16:9 com 3 min ou mais, ou vertical longo demais = RS "ignorado"; arquivo repetido recusado (sha256, conferindo também `~/.local/share/yt-pubx/historico.jsonl`); pasta inválida = "Recusado" com motivo.
+Automático: foto/carrossel só RS, sem gastar horário do YouTube; links saem do texto RS; 16:9 (Nei, 27/12/2026: nas redes só Short; 16:9 só quando ele pedir, com `redes_16x9: true`, `--redes-16x9` ou `liberar-16x9`, e menos de 3 min), ou vertical com mais de 3 min = RS "ignorado"; arquivo repetido recusado (sha256, conferindo também `~/.local/share/yt-pubx/historico.jsonl`); pasta inválida = "Recusado" com motivo.
 
 ## Núcleo
 

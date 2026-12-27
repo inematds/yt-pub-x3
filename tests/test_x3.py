@@ -211,10 +211,24 @@ class Entrada(Base):
         self.assertEqual(self.st()['status'], 'aguardando')
         self.assertEqual(db.item(self.con, 1)['capa_status'], 'a_gerar')
 
-    def test_16_9_com_menos_de_3_min_vai_para_rs(self):
+    def test_16_9_so_vai_para_rs_quando_pedido(self):
         self.dims['h.mp4'] = (1920, 1080, 179.0)
         self.pasta(arquivos=['h.mp4']); self.varrer()
+        self.assertEqual((self.st(1, 'rs')['status'], self.st(1, 'rs')['motivo']), ('ignorado', metricool.SO_SHORT))
+        self.assertEqual(self.st()['status'], 'aguardando')
+
+    def test_16_9_pedido_vai_para_rs_e_passa_na_publicacao(self):
+        self.dims['h.mp4'] = (1920, 1080, 179.0)
+        d = self.pasta(arquivos=['h.mp4'])
+        p = json.load(open(f'{d}/post.json')); p['redes_16x9'] = True
+        json.dump(p, open(f'{d}/post.json', 'w')); self.varrer()
         self.assertEqual(self.st(1, 'rs')['status'], 'aguardando')
+        self.assertEqual(metricool.formato(db.item(self.con, 1), {'redes': ['tiktok']}), '')
+
+    def test_vertical_de_mais_de_3_min_fica_fora_da_rs(self):
+        self.dims['h.mp4'] = (1080, 1920, 181.0)
+        self.pasta(arquivos=['h.mp4']); self.varrer()
+        self.assertEqual(self.st(1, 'rs')['status'], 'ignorado')
 
     def test_short_nao_leva_capa(self):
         self.pasta(); self.varrer()
