@@ -13,6 +13,7 @@ BASE = {
 }
 YOUTUBE = {'ligado': True, 'horarios': [], 'privacy': 'public', 'categoria': '27', 'idioma': 'pt', 'rotulo_ia': False}
 RS = {'provedor': '', 'ligado': False, 'marca': '', 'blog_id': '', 'redes': [], 'instagram': '', 'tiktok': '',
+      'facebook': '', 'facebook_id': '',  # nome e número da página (o Metricool só devolve o número)
       'horarios': None, 'nota': '', 'so_imagens': False}
 CLIPES = {'horarios': []}
 CORTES = {'ligado': False, 'horarios': [], 'max_por_dia': 1, 'ai_modo': 'claude-api'}

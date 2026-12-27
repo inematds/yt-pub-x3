@@ -21,7 +21,7 @@
 - Os horários de imports, clipes, redes e cortes são definidos no painel do x3, por canal. Short sai nos horários de imports; vídeo sai nos horários de clipes. Os horários de clipes vieram de `pub_horarios` dos sistemas antigos.
 - Entregam na fila do x3: Radar (todos os nichos), imersão diária (no dia do vídeo), reels do inemaccbot, fila do r7ex/rtex, fila das cidades, clima (lives10), gitbombando (lives4), explicavideo e vigias, Aventuras (episódios na fila de clipes do lives26, cortes em imports) e espanhol (lives25). Tudo entra na fila e sai no horário do canal (Nei, 19/11/2026): `--quando agora` foi desligado e vira `fila`. Quem precisa do link usa `--esperar` e recebe o link quando o horário chegar.
 
-- gitbombando (grade de 18/11/2026): reels em lives4, lives8, lives3 e lives7; carrosséis em lives9 e lives12. O lives9 usa a marca FTD com `rs.so_imagens: true`: nas redes só saem foto e carrossel, e os vídeos do canal ficam só no YouTube.
+- gitbombando (grade de 18/11/2026): reels em lives4, lives8, lives3 e lives7; carrosséis em lives9 e lives12. O lives9 usa a marca VIBE (desde 27/12/2026; antes, FTD) com `rs.so_imagens: true`: nas redes só saem foto e carrossel, e os vídeos do canal ficam só no YouTube.
 
 ## Regra de entrada (Nei, 18/11/2026)
 

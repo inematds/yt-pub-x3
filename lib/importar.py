@@ -10,17 +10,23 @@ import yaml
 from . import canais, config
 
 M = {
-    'FTD': (7908265, ['tiktok', 'instagram'], 'inema.tech', 'inema.tech'),
-    'inema.tds': (7797870, ['tiktok', 'instagram'], 'inema.tds', 'inema.tds'),
-    'VIBE': (8026101, ['tiktok'], '', 'inema.prompts'),
-    'eventosextremos': (7800440, ['tiktok', 'instagram'], 'eventos.extremos', 'eventos.extremos'),
-    'Radar': (7999284, ['tiktok', 'instagram'], 'inema.club24', 'inema.club24'),
+    'FTD': (7908265, ['tiktok', 'instagram', 'facebook'], 'inema.tech', 'inema.tech'),
+    'inema.tds': (7797870, ['tiktok', 'instagram', 'facebook'], 'inema.tds', 'inema.tds'),
+    'VIBE': (8026101, ['tiktok', 'facebook'], '', 'inema.prompts'),
+    'robot': (9304490, ['tiktok', 'facebook'], '', 'inema.robot'),
+    'AGENTES': (9305137, ['facebook'], '', ''),
+    'Familia': (9305500, ['facebook'], '', ''),
+    'Emprendedor': (9305564, ['facebook'], '', ''),
+    'eventosextremos': (7800440, ['tiktok', 'instagram', 'facebook'], 'eventos.extremos', 'eventos.extremos'),
+    'Radar': (7999284, ['tiktok', 'instagram', 'facebook'], 'inema.club24', 'inema.club24'),
     'inemafuturos': (7577386, ['tiktok', 'instagram'], 'inemafuturos', 'inemafuturos'),
 }
-MARCA = {'lives2': 'Radar', 'lives3': 'FTD', 'lives4': 'inema.tds', 'lives7': 'VIBE', 'lives8': 'VIBE', 'lives10': 'eventosextremos',
-         'lives11': 'inemafuturos', 'lives12': 'inema.tds', 'lives24': 'Radar', 'lives31': 'FTD'}
-RS_LIGADO = {'lives3', 'lives4', 'lives7', 'lives8', 'lives12', 'lives31'}
-NOTAS = {'lives1': 'Saiu do Metricool em 17/11/2026.', 'lives2': 'Radar Viral entra pela fila do x3.', 'lives24': 'Radar Viral entra pela fila do x3.',
+# Nei, 27/12/2026: lives1 = tds, lives6 = robot, lives7 = AGENTES, lives9 = VIBE, lives12 = Emprendedor, lives31 = Familia; lives24 saiu
+MARCA = {'lives1': 'inema.tds', 'lives2': 'Radar', 'lives3': 'FTD', 'lives4': 'inema.tds', 'lives6': 'robot', 'lives7': 'AGENTES',
+         'lives8': 'VIBE', 'lives9': 'VIBE', 'lives10': 'eventosextremos',
+         'lives11': 'inemafuturos', 'lives12': 'Emprendedor', 'lives31': 'Familia'}
+RS_LIGADO = {'lives1', 'lives3', 'lives4', 'lives6', 'lives7', 'lives8', 'lives9', 'lives12', 'lives31'}
+NOTAS = {'lives2': 'Radar Viral entra pela fila do x3.', 'lives24': 'Saiu do Metricool em 27/12/2026: só YouTube.',
          'lives10': 'Clima entra pela fila do x3.', 'lives11': 'Outra conta do Metricool (metricool-pub2).'}
 
 
