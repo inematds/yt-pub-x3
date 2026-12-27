@@ -12,9 +12,9 @@ from . import canais, config
 M = {
     'FTD': (7908265, ['tiktok', 'instagram', 'facebook'], 'inema.tech', 'inema.tech'),
     'inema.tds': (7797870, ['tiktok', 'instagram', 'facebook'], 'inema.tds', 'inema.tds'),
-    'VIBE': (8026101, ['tiktok', 'facebook'], '', 'inema.prompts'),
+    'VIBE': (8026101, ['tiktok', 'instagram', 'facebook'], 'inema.prompt', 'inema.prompts'),
     'robot': (9304490, ['tiktok', 'facebook'], '', 'inema.robot'),
-    'AGENTES': (9305137, ['facebook'], '', ''),
+    'AGENTES': (9305137, ['tiktok', 'instagram', 'facebook'], 'inemafuturos', 'inemafuturos'),
     'Familia': (9305500, ['facebook'], '', ''),
     'Jovens': (9305639, ['facebook'], '', ''),
     'Emprendedor': (9305564, ['facebook'], '', ''),
