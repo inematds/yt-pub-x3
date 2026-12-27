@@ -44,7 +44,7 @@ Não mover o arquivo enquanto algum destino estiver pendente, com erro ou pausad
 
 `canais/livesN.yaml` (fora do git, todos `ativo: false`): `destino_id`, `destino_nome`, `url`, `origem_id`, `config_dir` e `lives_dir` apontando para `yt-pub-livesN`, `youtube{ligado,horarios,privacy}` (usar `import_pub_horarios`, não `pub_horarios`), `rs{provedor,ligado,marca,blog_id,redes,perfis}`, `cortes{ligado,horarios,max_por_dia}`. São 19 canais: 1–12, 22–26, 31, 32.
 
-Marcas desde 27/12/2026 (Nei): lives1/4 inema.tds · lives2 Radar · lives3 FTD · lives6 robot · lives7 AGENTES · lives8/9 VIBE (lives9 só carrosséis) · lives10 eventosextremos · lives11 inemafuturos (vai para Jovens quando ela tiver rede) · lives12 Emprendedor · lives31 Familia · lives22/23/24/25/26 só YouTube. O mesmo conteúdo sai em TikTok, Instagram e Facebook, no que a marca tiver ligado; LinkedIn é conteúdo diferente e só entra quando o Nei citar.
+Marcas desde 27/12/2026 (Nei): lives1/4 inema.tds · lives2 Radar · lives3 FTD · lives6 robot · lives7 AGENTES · lives8/9 VIBE (lives9 só carrosséis) · lives10 eventosextremos · lives11 Jovens · lives12 Emprendedor · lives31 Familia · lives22/23/24/25/26 só YouTube. O mesmo conteúdo sai em TikTok, Instagram e Facebook, no que a marca tiver ligado; LinkedIn é conteúdo diferente e só entra quando o Nei citar.
 
 Marcas até 26/12/2026 (histórico): lives3/31 FTD 7908265 · lives4/12 inema.tds 7797870 · lives7/8 VIBE 8026101 (só TikTok) · lives10 eventosextremos 7800440 · lives2/24 Radar 7999284 · lives11 inemafuturos 7577386 (outra conta, `metricool-pub2`) · lives1 fora do Metricool. Só rs ligado por padrão onde o publicador atual serve; lives10, lives11 e Radar têm fluxos próprios: decidir no piloto.
 

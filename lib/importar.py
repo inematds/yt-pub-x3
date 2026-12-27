@@ -16,18 +16,19 @@ M = {
     'robot': (9304490, ['tiktok', 'facebook'], '', 'inema.robot'),
     'AGENTES': (9305137, ['facebook'], '', ''),
     'Familia': (9305500, ['facebook'], '', ''),
+    'Jovens': (9305639, ['facebook'], '', ''),
     'Emprendedor': (9305564, ['facebook'], '', ''),
     'eventosextremos': (7800440, ['tiktok', 'instagram', 'facebook'], 'eventos.extremos', 'eventos.extremos'),
     'Radar': (7999284, ['tiktok', 'instagram', 'facebook'], 'inema.club24', 'inema.club24'),
     'inemafuturos': (7577386, ['tiktok', 'instagram'], 'inemafuturos', 'inemafuturos'),
 }
-# Nei, 27/12/2026: lives1 = tds, lives6 = robot, lives7 = AGENTES, lives9 = VIBE, lives12 = Emprendedor, lives31 = Familia; lives24 saiu
+# Nei, 27/12/2026: lives1 = tds, lives6 = robot, lives7 = AGENTES, lives9 = VIBE, lives12 = Emprendedor, lives31 = Familia, lives11 = Jovens; lives24 saiu
 MARCA = {'lives1': 'inema.tds', 'lives2': 'Radar', 'lives3': 'FTD', 'lives4': 'inema.tds', 'lives6': 'robot', 'lives7': 'AGENTES',
          'lives8': 'VIBE', 'lives9': 'VIBE', 'lives10': 'eventosextremos',
-         'lives11': 'inemafuturos', 'lives12': 'Emprendedor', 'lives31': 'Familia'}
-RS_LIGADO = {'lives1', 'lives3', 'lives4', 'lives6', 'lives7', 'lives8', 'lives9', 'lives12', 'lives31'}
+         'lives11': 'Jovens', 'lives12': 'Emprendedor', 'lives31': 'Familia'}
+RS_LIGADO = {'lives1', 'lives3', 'lives4', 'lives6', 'lives7', 'lives8', 'lives9', 'lives11', 'lives12', 'lives31'}
 NOTAS = {'lives2': 'Radar Viral entra pela fila do x3.', 'lives24': 'Saiu do Metricool em 27/12/2026: só YouTube.',
-         'lives10': 'Clima entra pela fila do x3.', 'lives11': 'Outra conta do Metricool (metricool-pub2).'}
+         'lives10': 'Clima entra pela fila do x3.'}
 
 
 def _ytpubx():
