@@ -54,7 +54,7 @@ CATALOGO = [
     {'id': 'izabela', 'nome': 'Vigia Izabela (reel refeito com avatar)', 'projeto': 'wifi/vigia-izabela', 'tipo': 'agenda',
      'timers': [('vigia-izabela', '')], 'canais': [('do assunto', 'reel 9:16, até 2 por dia')], 'nota': 'a ficha escolhe a live pelo assunto (Nei, 29/12/2026); + Telegram e portal; redes pelo x3; só quando há reel novo'},
     {'id': 'beprecht', 'nome': 'Vigia Beprecht (reel refeito com avatar)', 'projeto': 'wifi/vigia-beprecht', 'tipo': 'agenda',
-     'timers': [('vigia-beprecht', '')], 'canais': [('lives2', 'reel 9:16, 1 por dia às 16:30')], 'nota': '+ Telegram INEMA.TDS e portal; redes pelo x3; reel novo ou o antigo mais visto'},
+     'timers': [('vigia-beprecht', '')], 'canais': [('do assunto', 'reel 9:16, 1 por dia às 16:30')], 'nota': 'a ficha escolhe a live pelo assunto (Nei, 29/12/2026); + Telegram do assunto e portal; redes pelo x3; reel novo ou o antigo mais visto'},
     {'id': 'depoviral', 'nome': 'Depoviral (demitidos pela IA, react de caso real)', 'projeto': 'depoviral', 'tipo': 'agenda',
      'timers': [('depoviral-diario', '')], 'canais': [('lives1', 'react 9:16, sai 12:00'), ('lives3', 'react 9:16, sai 12:00')],
      'nota': '1 caso novo por dia, 2 versões; produz à noite e sai ao meio-dia seguinte; redes pelo x3 (FTD)'},
