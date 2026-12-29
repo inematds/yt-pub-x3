@@ -211,6 +211,30 @@ def cmd_enriquecer(a):
     print(enriquecer.executar(con, c, False))
 
 
+def passar_cortes(a):
+    """Imprime as lives que faltavam em JSON. Saída 3 se há corte em andamento (nada muda)."""
+    c = canal(a.canal)
+    if a.voltar:
+        canais_mod.ligar_cortes(a.canal, True)
+        print('o x3 voltou a cortar'); return
+    try:
+        print(json.dumps({'pendentes': cortes.passar(db.connect(), c)}))
+    except RuntimeError as e:
+        print(e, file=sys.stderr); sys.exit(3)
+
+
+def registrar_live(a):
+    if not re.fullmatch(r'[\w-]{6,20}', a.video):
+        sys.exit('código de vídeo inválido')
+    if a.transcricao and not os.path.isfile(a.transcricao):
+        sys.exit('transcrição não existe')
+    try:
+        cortes.registrar_externa(db.connect(), canal(a.canal), a.video, a.titulo, a.data, a.cortes, a.transcricao)
+    except RuntimeError as e:
+        sys.exit(str(e))
+    print('registrada')
+
+
 ap = argparse.ArgumentParser(prog='yt-pub-x3')
 sub = ap.add_subparsers(dest='cmd', required=True)
 p = sub.add_parser('enviar', help='põe uma pasta na fila')
@@ -270,5 +294,17 @@ p.add_argument('canal')
 p.add_argument('--max', type=int, default=0)
 p.add_argument('--aplicar', action='store_true')
 p.set_defaults(f=cmd_enriquecer)
+p = sub.add_parser('passar-cortes', help='o x3 para de cortar este canal: a máquina de cortes assume')
+p.add_argument('canal')
+p.add_argument('--voltar', action='store_true', help='o x3 volta a cortar')
+p.set_defaults(f=passar_cortes)
+p = sub.add_parser('registrar-live', help='a máquina de cortes avisa a live que cortou e entrega a transcrição')
+p.add_argument('canal')
+p.add_argument('video')
+p.add_argument('--titulo', default='')
+p.add_argument('--data', default='')
+p.add_argument('--cortes', type=int, default=0)
+p.add_argument('--transcricao', default='')
+p.set_defaults(f=registrar_live)
 a = ap.parse_args()
 a.f(a)

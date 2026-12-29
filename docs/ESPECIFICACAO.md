@@ -60,6 +60,8 @@ Copiar de `~/projetos/yt-pub-livesx/scripts` (commit de 15/11): `yt-clip`, `anal
 
 Horário reservado (Nei, 29/12/2026: "reserva 1 horário do lives1 como clip (16x9) só para cortes"): `clipes.so_cortes` no canal. Vale pela hora, então trocar o minuto no painel não desfaz a reserva. No lives1 é o das 06:15; nos outros horários o vídeo novo continua na frente do corte (Nei, 16/12/2026).
 
+Máquina de cortes (x4v, Nei, 29/12/2026): corte feito fora entra por `enviar-arquivo --corte` como `clip`. `passar-cortes <canal>` desliga `cortes.ligado` e devolve as lives que faltavam; recusa com corte em andamento. `registrar-live` grava o `condensed.txt` que o enriquecer lê e a linha em `lives` que o catálogo lê.
+
 ## Textos e capas
 
 Reaproveitar a lógica de `gerar_metadados` e `arte_codex`/`gerar_thumb` do `~/projetos/yt-pubx/yt-pubx`, **sem a `arte_reserva`**. Capa roda depois do upload, em job separado; falha = capa pendente + aviso.

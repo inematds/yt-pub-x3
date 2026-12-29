@@ -68,16 +68,24 @@ def definir_horarios(nome, secao, horarios, dir_=None):
     """Troca só os horários de uma seção, sem reescrever o resto do arquivo do canal."""
     if secao not in ('youtube', 'clipes', 'rs', 'cortes'):
         raise ValueError('seção inválida')
-    horarios = validar_horarios(horarios)
+    return _definir_na_secao(nome, secao, 'horarios', validar_horarios(horarios), dir_)
+
+
+def ligar_cortes(nome, sim, dir_=None):
+    """Liga ou desliga o corte de lives do canal. Os horários ficam guardados."""
+    return _definir_na_secao(nome, 'cortes', 'ligado', bool(sim), dir_)
+
+
+def _definir_na_secao(nome, secao, campo, valor, dir_):
     p = os.path.join(dir_ or config.canais_dir(), nome + '.yaml')
     with open(p, encoding='utf-8') as f:
         dados = yaml.safe_load(f) or {}
-    dados.setdefault(secao, {})['horarios'] = horarios
+    dados.setdefault(secao, {})[campo] = valor
     tmp = f'{p}.{os.getpid()}.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         yaml.safe_dump(dados, f, allow_unicode=True, sort_keys=False)
     os.replace(tmp, p)
-    return horarios
+    return valor
 
 
 def definir_config_dir(nome, valor, dir_=None):

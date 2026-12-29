@@ -399,6 +399,39 @@ class Capa(Base):
                 self.assertTrue(runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p').endswith('capa.jpg'))
 
 
+class CortesDeFora(Base):
+    """A máquina de cortes assume o canal (Nei, 29/12/2026)."""
+    def setUp(self):
+        super().setUp()
+        self.canal(cortes={'ligado': True, 'horarios': ['01:35'], 'max_por_dia': 1})
+        for v, s in (('AAAAAA1', 'cortada'), ('AAAAAA2', 'pendente'), ('AAAAAA3', 'retentar')):
+            self.con.execute("INSERT INTO lives(canal,video_id,titulo,data_live,status,atualizado_em) VALUES('lives3',?,'t','2026-12-0'||?,?,'')", (v, v[-1], s))
+
+    def test_passa_o_corte_e_diz_o_que_faltava(self):
+        self.assertEqual(cortes.passar(self.con, self.c()), ['AAAAAA2', 'AAAAAA3'])
+        c = self.c()['cortes']
+        self.assertEqual((c['ligado'], c['horarios']), (False, ['01:35']))
+        hub.agendar(self.con, canais.carregar())
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM jobs WHERE tipo IN ('cortar','sync_lives')").fetchone()[0], 0)
+
+    def test_nao_passa_no_meio_de_um_corte(self):
+        self.con.execute("UPDATE lives SET status='cortando' WHERE video_id='AAAAAA2'")
+        with self.assertRaises(RuntimeError):
+            cortes.passar(self.con, self.c())
+        self.assertTrue(self.c()['cortes']['ligado'])
+
+    def test_live_cortada_fora_alimenta_o_enriquecer_e_o_catalogo(self):
+        with open(f'{self.t}/t.txt', 'w') as f:
+            f.write('[00:00-00:30] oi')
+        with self.assertRaises(RuntimeError):       # enquanto o x3 corta, ninguém registra por fora
+            cortes.registrar_externa(self.con, self.c(), 'NOVA001', transcricao=f'{self.t}/t.txt')
+        cortes.passar(self.con, self.c())
+        cortes.registrar_externa(self.con, self.c(), 'NOVA001', 'INEMA', '2026-12-30', 0, f'{self.t}/t.txt')
+        cortes.registrar_externa(self.con, self.c(), 'NOVA001', 'INEMA', '2026-12-30', 9)
+        self.assertEqual(enriquecer.transcricao(self.c(), 'NOVA001'), '[00:00-00:30] oi')
+        self.assertEqual(tuple(self.con.execute("SELECT titulo,data_live,status,qtd_clips FROM lives WHERE video_id='NOVA001'").fetchone()), ('INEMA', '2026-12-30', 'cortada', 9))
+
+
 class Cortes(Base):
     def setUp(self):
         super().setUp()

@@ -1,11 +1,12 @@
 """Cortes: encontra lives novas, corta com o yt-clip e põe os clipes na fila do canal."""
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 from datetime import datetime
 
-from . import config, db, entrada, midia, youtube
+from . import canais, config, db, entrada, midia, youtube
 
 TEMPO = 4 * 3600
 ORFAOS_DESDE = '2026-11-17'   # o agendador antigo publicou o último clipe em 17/11/2026 18:15
@@ -140,3 +141,30 @@ def cortar_proxima(con, canal, cortar=None, log=print):
     con.execute('UPDATE lives SET status=?, qtd_clips=?, erro=?, atualizado_em=? WHERE canal=? AND video_id=?',
                 (status, qtd, erro[:300], db.agora(), nome, vid))
     return f'{vid}: {status} ({qtd} clipes)'
+
+
+def passar(con, canal):
+    """A máquina de cortes assume este canal: o x3 para de cortar e diz quais lives ainda faltavam. Só um sistema corta por vez."""
+    nome = canal['nome']
+    canais.ligar_cortes(nome, False)        # primeiro desliga: nenhum corte começa depois da conferência
+    if con.execute("SELECT 1 FROM lives WHERE canal=? AND status='cortando'", (nome,)).fetchone() or \
+       con.execute("SELECT 1 FROM jobs WHERE canal=? AND tipo='cortar' AND status='rodando'", (nome,)).fetchone():
+        canais.ligar_cortes(nome, canal['cortes']['ligado'])
+        raise RuntimeError(f'o x3 está cortando uma live do {nome} agora')
+    return [r[0] for r in con.execute("SELECT video_id FROM lives WHERE canal=? AND status IN ('pendente','retentar') ORDER BY data_live, video_id", (nome,))]
+
+
+def registrar_externa(con, canal, video_id, titulo='', data_live='', qtd=0, transcricao=''):
+    """Live cortada fora do x3: guarda a transcrição onde o enriquecer lê e a linha que o catálogo lê."""
+    if canal['cortes']['ligado']:
+        raise RuntimeError(f"o x3 ainda corta as lives do {canal['nome']}")
+    if transcricao and canal['lives_dir']:
+        pasta = os.path.join(canal['lives_dir'], video_id)
+        destino = os.path.join(pasta, 'condensed.txt')
+        os.makedirs(pasta, exist_ok=True)
+        if not os.path.exists(destino):
+            shutil.copy(transcricao, destino + '.tmp')
+            os.replace(destino + '.tmp', destino)
+    con.execute("""INSERT INTO lives(canal,video_id,titulo,data_live,status,qtd_clips,atualizado_em) VALUES(?,?,?,?,'cortada',?,?)
+                   ON CONFLICT(canal,video_id) DO UPDATE SET status='cortada', qtd_clips=MAX(lives.qtd_clips,excluded.qtd_clips), atualizado_em=excluded.atualizado_em""",
+                (canal['nome'], video_id, titulo, data_live, qtd, db.agora()))
