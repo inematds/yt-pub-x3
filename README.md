@@ -82,6 +82,39 @@ python3 dashboard/server.py 8090               # http://127.0.0.1:8090
 
 **Serviços** de exemplo em `systemd/`. Eles não ligam a publicação real. Para levar clipes de instâncias antigas a outro canal: `./yt-pub-x3 migrar-clipes lives3 --para lives23 --clipes-pendentes --clipes-erro --imports-erro` mostra a prévia, e `--aplicar` põe na fila.
 
+## Onde configurar
+
+Cada canal tem uma ficha: `canais/<canal>.yaml`. O modelo comentado é `canais/_exemplo.yaml`. A ficha é lida de novo a cada ciclo: não precisa reiniciar nada.
+
+| O que | Campo | Muda no painel? |
+|---|---|---|
+| Ligar o canal | `ativo` | não |
+| Horários do YouTube, dos clipes e das redes | `youtube.horarios`, `clipes.horarios`, `rs.horarios` | sim |
+| Ligar ou desligar o YouTube ou as redes | guardado no banco | sim |
+| Redes que recebem e a conta de cada uma | `rs.redes`, `rs.marca`, `rs.blog_id` | não |
+| Horário reservado para corte de live | `clipes.so_cortes` | não |
+| Cortar as lives neste canal, quantas por dia | `cortes.ligado`, `cortes.max_por_dia` | só os horários |
+| Canal de onde vêm as lives | `origem_id` | não |
+| Pasta das lives baixadas | `lives_dir` | não |
+| Título, descrição e capa das lives | `enriquecer` | não |
+| Troca das capas dos clipes | `capas_clipes` | não |
+| Login do YouTube | `config_dir` | sim, em Autenticar |
+
+**Onde fica cada coisa.** Os caminhos podem mudar por variável de ambiente:
+
+| O que | Caminho padrão | Variável |
+|---|---|---|
+| Fila, status e histórico | `data/x3.db` | `X3_DB` |
+| Vídeos que entraram na fila | `data/acervo/` | `X3_ACERVO` |
+| Pasta de entrada | `entrada/<canal>/` | `X3_ENTRADA` |
+| Arquivos recusados, com o motivo | `data/recusados/` | `X3_RECUSADOS` |
+| Fichas dos canais | `canais/` | `X3_CANAIS` |
+| Login do YouTube de cada canal | `~/.config/yt-pub-x3/youtube/<canal>/` | `X3_LOGIN_DIR` |
+
+A fila é um banco de dados: veja e mude pelo painel ou pelos comandos, não direto no arquivo. Um vídeo já publicado pode ir para outro disco, com um atalho (link simbólico) no lugar dele.
+
+**Cortes feitos fora.** A [Máquina de Cortes](https://github.com/inematds/maquina-de-cortes) corta a live, mostra os cortes num painel e entrega para esta fila. Comandos que ela usa: `enviar-arquivo --corte`, `passar-cortes <canal>` (`--voltar` desfaz), `registrar-live` e `situacao-cortes <canal>` (só leitura: o que saiu e o que está na fila).
+
 ## O processo, do início ao fim
 
 | # | Passo | Comando | Quem faz |

@@ -82,6 +82,39 @@ python3 dashboard/server.py 8090               # http://127.0.0.1:8090
 
 **Example services** are in `systemd/`. They do not enable real publishing. To move clips from old instances to another channel: `./yt-pub-x3 migrar-clipes lives3 --para lives23 --clipes-pendentes --clipes-erro --imports-erro` shows a preview, and `--aplicar` adds them to the queue.
 
+## Where to configure
+
+Each channel has a record file: `canais/<canal>.yaml`. The commented template is `canais/_exemplo.yaml`. The file is read again on every cycle: there is no need to restart anything.
+
+| What | Field | Can be changed in the panel? |
+|---|---|---|
+| Turn the channel on | `ativo` | no |
+| Schedules for YouTube, clips and social networks | `youtube.horarios`, `clipes.horarios`, `rs.horarios` | yes |
+| Turn YouTube or social networks on or off | stored in the database | yes |
+| Social networks that receive posts and the account for each one | `rs.redes`, `rs.marca`, `rs.blog_id` | no |
+| Time slot reserved for live stream cuts | `clipes.so_cortes` | no |
+| Cut the live streams on this channel, how many per day | `cortes.ligado`, `cortes.max_por_dia` | only the schedules |
+| Channel the live streams come from | `origem_id` | no |
+| Folder for downloaded live streams | `lives_dir` | no |
+| Title, description and thumbnail of live streams | `enriquecer` | no |
+| Replacement of clip thumbnails | `capas_clipes` | no |
+| YouTube login | `config_dir` | yes, under Autenticar |
+
+**Where everything is.** The paths can be changed through environment variables:
+
+| What | Default path | Variable |
+|---|---|---|
+| Queue, status and history | `data/x3.db` | `X3_DB` |
+| Videos that entered the queue | `data/acervo/` | `X3_ACERVO` |
+| Input folder | `entrada/<canal>/` | `X3_ENTRADA` |
+| Rejected files, with the reason | `data/recusados/` | `X3_RECUSADOS` |
+| Channel record files | `canais/` | `X3_CANAIS` |
+| YouTube login for each channel | `~/.config/yt-pub-x3/youtube/<canal>/` | `X3_LOGIN_DIR` |
+
+The queue is a database: view and change it through the panel or the commands, not directly in the file. An already published video can be moved to another disk, with a shortcut (symbolic link) left in its place.
+
+**Cuts made elsewhere.** [Máquina de Cortes](https://github.com/inematds/maquina-de-cortes/blob/main/README.en.md) cuts the live stream, shows the cuts in a panel and delivers them to this queue. Commands it uses: `enviar-arquivo --corte`, `passar-cortes <canal>` (`--voltar` undoes it), `registrar-live` and `situacao-cortes <canal>` (read-only: what has gone out and what is in the queue).
+
 ## The process, from start to finish
 
 | # | Step | Command | Who does it |

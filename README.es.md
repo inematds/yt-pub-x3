@@ -82,6 +82,39 @@ python3 dashboard/server.py 8090               # http://127.0.0.1:8090
 
 **Servicios** de ejemplo en `systemd/`. No activan la publicación real. Para llevar clips de instancias antiguas a otro canal: `./yt-pub-x3 migrar-clipes lives3 --para lives23 --clipes-pendentes --clipes-erro --imports-erro` muestra la vista previa, y `--aplicar` los pone en la cola.
 
+## Dónde configurar
+
+Cada canal tiene una ficha: `canais/<canal>.yaml`. El modelo comentado es `canais/_exemplo.yaml`. La ficha se vuelve a leer en cada ciclo: no hace falta reiniciar nada.
+
+| Qué | Campo | ¿Se cambia en el panel? |
+|---|---|---|
+| Activar el canal | `ativo` | no |
+| Horarios de YouTube, de los clips y de las redes | `youtube.horarios`, `clipes.horarios`, `rs.horarios` | sí |
+| Activar o desactivar YouTube o las redes | guardado en la base de datos | sí |
+| Redes que reciben y la cuenta de cada una | `rs.redes`, `rs.marca`, `rs.blog_id` | no |
+| Horario reservado para corte de directo | `clipes.so_cortes` | no |
+| Cortar los directos en este canal, cuántos por día | `cortes.ligado`, `cortes.max_por_dia` | solo los horarios |
+| Canal de donde vienen los directos | `origem_id` | no |
+| Carpeta de los directos descargados | `lives_dir` | no |
+| Título, descripción y miniatura de los directos | `enriquecer` | no |
+| Cambio de las miniaturas de los clips | `capas_clipes` | no |
+| Inicio de sesión de YouTube | `config_dir` | sí, en Autenticar |
+
+**Dónde está cada cosa.** Las rutas se pueden cambiar mediante variables de entorno:
+
+| Qué | Ruta predeterminada | Variable |
+|---|---|---|
+| Cola, estado e historial | `data/x3.db` | `X3_DB` |
+| Videos que entraron en la cola | `data/acervo/` | `X3_ACERVO` |
+| Carpeta de entrada | `entrada/<canal>/` | `X3_ENTRADA` |
+| Archivos rechazados, con el motivo | `data/recusados/` | `X3_RECUSADOS` |
+| Fichas de los canales | `canais/` | `X3_CANAIS` |
+| Inicio de sesión de YouTube de cada canal | `~/.config/yt-pub-x3/youtube/<canal>/` | `X3_LOGIN_DIR` |
+
+La cola es una base de datos: consúltela y modifíquela desde el panel o con los comandos, no directamente en el archivo. Un video ya publicado puede pasar a otro disco, con un acceso directo (enlace simbólico) en su lugar.
+
+**Cortes hechos fuera.** La [Máquina de Cortes](https://github.com/inematds/maquina-de-cortes/blob/main/README.es.md) corta el directo, muestra los cortes en un panel y los entrega a esta cola. Comandos que usa: `enviar-arquivo --corte`, `passar-cortes <canal>` (`--voltar` deshace), `registrar-live` y `situacao-cortes <canal>` (solo lectura: lo que salió y lo que está en la cola).
+
 ## El proceso, de principio a fin
 
 | # | Paso | Comando | Quién lo hace |
