@@ -212,13 +212,13 @@ def cmd_enriquecer(a):
 
 
 def passar_cortes(a):
-    """Imprime as lives que faltavam em JSON. Saída 3 se há corte em andamento (nada muda)."""
+    """Imprime em JSON as lives feitas e as que faltavam. Saída 3 se há corte em andamento (nada muda)."""
     c = canal(a.canal)
     if a.voltar:
         canais_mod.ligar_cortes(a.canal, True)
         print('o x3 voltou a cortar'); return
     try:
-        print(json.dumps({'pendentes': cortes.passar(db.connect(), c)}))
+        print(json.dumps(cortes.passar(db.connect(), c)))
     except RuntimeError as e:
         print(e, file=sys.stderr); sys.exit(3)
 
@@ -303,7 +303,7 @@ p.add_argument('canal')
 p.add_argument('video')
 p.add_argument('--titulo', default='')
 p.add_argument('--data', default='')
-p.add_argument('--cortes', type=int, default=0)
+p.add_argument('--cortes', type=int, help='quantos cortes saíram; sem isto a live fica pendente')
 p.add_argument('--transcricao', default='')
 p.set_defaults(f=registrar_live)
 a = ap.parse_args()

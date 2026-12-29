@@ -3,6 +3,7 @@ data/
 entrada/
 canais/*.yaml
 !canais/_exemplo.yaml
+canais/.trava
 __pycache__/
 *.pyc
 *.bak

@@ -1,4 +1,6 @@
 """Canais = canais/<nome>.yaml. Nenhum segredo aqui: o login fica no config_dir do canal."""
+import contextlib
+import fcntl
 import glob
 import os
 import re
@@ -64,6 +66,14 @@ def validar_horarios(valor):
     return sorted(set(valor))
 
 
+@contextlib.contextmanager
+def _trava(dir_):
+    """Ler, mudar e gravar a ficha é um passo só: painel e troca de corte não desfazem um ao outro."""
+    with open(os.path.join(dir_ or config.canais_dir(), '.trava'), 'w') as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
 def definir_horarios(nome, secao, horarios, dir_=None):
     """Troca só os horários de uma seção, sem reescrever o resto do arquivo do canal."""
     if secao not in ('youtube', 'clipes', 'rs', 'cortes'):
@@ -78,13 +88,14 @@ def ligar_cortes(nome, sim, dir_=None):
 
 def _definir_na_secao(nome, secao, campo, valor, dir_):
     p = os.path.join(dir_ or config.canais_dir(), nome + '.yaml')
-    with open(p, encoding='utf-8') as f:
-        dados = yaml.safe_load(f) or {}
-    dados.setdefault(secao, {})[campo] = valor
-    tmp = f'{p}.{os.getpid()}.tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
-        yaml.safe_dump(dados, f, allow_unicode=True, sort_keys=False)
-    os.replace(tmp, p)
+    with _trava(dir_):
+        with open(p, encoding='utf-8') as f:
+            dados = yaml.safe_load(f) or {}
+        dados.setdefault(secao, {})[campo] = valor
+        tmp = f'{p}.{os.getpid()}.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            yaml.safe_dump(dados, f, allow_unicode=True, sort_keys=False)
+        os.replace(tmp, p)
     return valor
 
 
@@ -94,6 +105,11 @@ def definir_config_dir(nome, valor, dir_=None):
 
 def definir_campo(nome, campo, valor, dir_=None):
     """Troca só a linha de um campo de topo do arquivo do canal (guarda .bak do anterior)."""
+    with _trava(dir_):
+        _definir_campo(nome, campo, valor, dir_)
+
+
+def _definir_campo(nome, campo, valor, dir_):
     if campo not in BASE or not re.fullmatch(r'[\w./~-]+', valor):
         raise ValueError('campo ou valor inválido')
     p = os.path.join(dir_ or config.canais_dir(), nome + '.yaml')

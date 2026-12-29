@@ -125,6 +125,10 @@ def cortar_proxima(con, canal, cortar=None, log=print):
         return 'nenhuma live pendente'
     vid = l['video_id']
     con.execute("UPDATE lives SET status='cortando', atualizado_em=? WHERE canal=? AND video_id=?", (db.agora(), nome, vid))
+    # Confere a ficha depois de marcar: ou a troca vê esta live 'cortando' e recusa, ou o corte vê a troca e desiste.
+    if canal['cortes']['ligado'] and not ((canais.carregar().get(nome) or canal)['cortes']['ligado']):
+        con.execute('UPDATE lives SET status=?, atualizado_em=? WHERE canal=? AND video_id=?', (l['status'], l['atualizado_em'], nome, vid))
+        return 'outro sistema assumiu os cortes deste canal'
     pasta = os.path.join(canal['lives_dir'], vid)
     try:
         cortar(canal, vid, log)
@@ -144,18 +148,24 @@ def cortar_proxima(con, canal, cortar=None, log=print):
 
 
 def passar(con, canal):
-    """A máquina de cortes assume este canal: o x3 para de cortar e diz quais lives ainda faltavam. Só um sistema corta por vez."""
-    nome = canal['nome']
-    canais.ligar_cortes(nome, False)        # primeiro desliga: nenhum corte começa depois da conferência
-    if con.execute("SELECT 1 FROM lives WHERE canal=? AND status='cortando'", (nome,)).fetchone() or \
-       con.execute("SELECT 1 FROM jobs WHERE canal=? AND tipo='cortar' AND status='rodando'", (nome,)).fetchone():
-        canais.ligar_cortes(nome, canal['cortes']['ligado'])
-        raise RuntimeError(f'o x3 está cortando uma live do {nome} agora')
-    return [r[0] for r in con.execute("SELECT video_id FROM lives WHERE canal=? AND status IN ('pendente','retentar') ORDER BY data_live, video_id", (nome,))]
+    """A máquina de cortes assume este canal: o x3 para de cortar e diz o que já fez e o que faltava. Repetir não muda nada."""
+    nome, ligado = canal['nome'], canal['cortes']['ligado']
+    canais.ligar_cortes(nome, False)        # primeiro desliga; quem já marcou 'cortando' aparece na conferência abaixo
+    try:
+        if con.execute("SELECT 1 FROM lives WHERE canal=? AND status='cortando'", (nome,)).fetchone():
+            raise RuntimeError(f'o x3 está cortando uma live do {nome} agora')
+        r = {'pendentes': [], 'feitas': []}
+        for v, st in con.execute('SELECT video_id,status FROM lives WHERE canal=? ORDER BY data_live, video_id', (nome,)):
+            r['pendentes' if st in ('pendente', 'retentar') else 'feitas'].append(v)
+        return r
+    except Exception:
+        canais.ligar_cortes(nome, ligado)
+        raise
 
 
-def registrar_externa(con, canal, video_id, titulo='', data_live='', qtd=0, transcricao=''):
-    """Live cortada fora do x3: guarda a transcrição onde o enriquecer lê e a linha que o catálogo lê."""
+def registrar_externa(con, canal, video_id, titulo='', data_live='', qtd=None, transcricao=''):
+    """Live cortada fora do x3: guarda a transcrição onde o enriquecer lê e a linha que o catálogo lê.
+    Sem `qtd` o corte ainda não acabou: a live fica pendente e o x3 a cortaria se voltasse a cortar o canal."""
     if canal['cortes']['ligado']:
         raise RuntimeError(f"o x3 ainda corta as lives do {canal['nome']}")
     if transcricao and canal['lives_dir']:
@@ -165,6 +175,8 @@ def registrar_externa(con, canal, video_id, titulo='', data_live='', qtd=0, tran
         if not os.path.exists(destino):
             shutil.copy(transcricao, destino + '.tmp')
             os.replace(destino + '.tmp', destino)
-    con.execute("""INSERT INTO lives(canal,video_id,titulo,data_live,status,qtd_clips,atualizado_em) VALUES(?,?,?,?,'cortada',?,?)
-                   ON CONFLICT(canal,video_id) DO UPDATE SET status='cortada', qtd_clips=MAX(lives.qtd_clips,excluded.qtd_clips), atualizado_em=excluded.atualizado_em""",
-                (canal['nome'], video_id, titulo, data_live, qtd, db.agora()))
+    con.execute("INSERT OR IGNORE INTO lives(canal,video_id,titulo,data_live,status,atualizado_em) VALUES(?,?,?,?,'pendente',?)",
+                (canal['nome'], video_id, titulo, data_live, db.agora()))
+    if qtd is not None:
+        con.execute('UPDATE lives SET status=?, qtd_clips=MAX(qtd_clips,?), atualizado_em=? WHERE canal=? AND video_id=?',
+                    ('cortada' if qtd else 'sem_topicos', qtd, db.agora(), canal['nome'], video_id))

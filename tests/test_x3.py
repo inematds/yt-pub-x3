@@ -408,7 +408,9 @@ class CortesDeFora(Base):
             self.con.execute("INSERT INTO lives(canal,video_id,titulo,data_live,status,atualizado_em) VALUES('lives3',?,'t','2026-12-0'||?,?,'')", (v, v[-1], s))
 
     def test_passa_o_corte_e_diz_o_que_faltava(self):
-        self.assertEqual(cortes.passar(self.con, self.c()), ['AAAAAA2', 'AAAAAA3'])
+        r = {'pendentes': ['AAAAAA2', 'AAAAAA3'], 'feitas': ['AAAAAA1']}
+        self.assertEqual(cortes.passar(self.con, self.c()), r)
+        self.assertEqual(cortes.passar(self.con, self.c()), r)          # repetir não muda nada
         c = self.c()['cortes']
         self.assertEqual((c['ligado'], c['horarios']), (False, ['01:35']))
         hub.agendar(self.con, canais.carregar())
@@ -420,13 +422,32 @@ class CortesDeFora(Base):
             cortes.passar(self.con, self.c())
         self.assertTrue(self.c()['cortes']['ligado'])
 
+    def test_falha_no_meio_devolve_o_corte(self):
+        with self.assertRaises(sqlite3.Error):
+            cortes.passar(sqlite3.connect(':memory:'), self.c())
+        self.assertTrue(self.c()['cortes']['ligado'])
+
+    def test_corte_que_ia_comecar_desiste_se_a_troca_ja_foi(self):
+        velho = self.c()                            # o hub leu a ficha antes da troca
+        cortes.passar(self.con, self.c())
+        self.assertIn('assumiu', cortes.cortar_proxima(self.con, velho, lambda *a: self.fail('cortou')))
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM lives WHERE status='cortando'").fetchone()[0], 0)
+
+    def test_gravar_a_ficha_ao_mesmo_tempo_nao_perde_nada(self):
+        ts = [threading.Thread(target=canais.ligar_cortes, args=('lives3', False)), threading.Thread(target=canais.definir_horarios, args=('lives3', 'clipes', ['06:15'])),
+              threading.Thread(target=canais.definir_horarios, args=('lives3', 'youtube', ['07:00']))]
+        [t.start() for t in ts]; [t.join() for t in ts]
+        c = self.c()
+        self.assertEqual((c['cortes']['ligado'], c['clipes']['horarios'], c['youtube']['horarios']), (False, ['06:15'], ['07:00']))
+
     def test_live_cortada_fora_alimenta_o_enriquecer_e_o_catalogo(self):
         with open(f'{self.t}/t.txt', 'w') as f:
             f.write('[00:00-00:30] oi')
         with self.assertRaises(RuntimeError):       # enquanto o x3 corta, ninguém registra por fora
             cortes.registrar_externa(self.con, self.c(), 'NOVA001', transcricao=f'{self.t}/t.txt')
         cortes.passar(self.con, self.c())
-        cortes.registrar_externa(self.con, self.c(), 'NOVA001', 'INEMA', '2026-12-30', 0, f'{self.t}/t.txt')
+        cortes.registrar_externa(self.con, self.c(), 'NOVA001', 'INEMA', '2026-12-30', None, f'{self.t}/t.txt')
+        self.assertEqual(self.con.execute("SELECT status FROM lives WHERE video_id='NOVA001'").fetchone()[0], 'pendente')   # só transcrita
         cortes.registrar_externa(self.con, self.c(), 'NOVA001', 'INEMA', '2026-12-30', 9)
         self.assertEqual(enriquecer.transcricao(self.c(), 'NOVA001'), '[00:00-00:30] oi')
         self.assertEqual(tuple(self.con.execute("SELECT titulo,data_live,status,qtd_clips FROM lives WHERE video_id='NOVA001'").fetchone()), ('INEMA', '2026-12-30', 'cortada', 9))
