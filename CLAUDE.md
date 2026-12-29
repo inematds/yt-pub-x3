@@ -15,6 +15,7 @@ Quando for corrigido ou notar um erro seu, antes de continuar acrescente a liç�
 
 ## Lessons
 
+- Nome de canal no YouTube só muda no Studio (a Data API ignora `brandingSettings.channel.title`), 2 vezes em 14 dias. Pelo Firefox logado com selenium + geckodriver funciona, mas ele deixa `user.js` e preferências de teste no perfil: guardar o `prefs.js` antes e restaurar depois, com o Firefox fechado. (29/12/2026)
 - Capa que não saiu nunca é dada por perdida: falha de Codex ou 429 fica na dívida e vai primeiro no dia seguinte; "canal sem permissão de capa" vence em 7 dias, e antes de concluir isso testar um envio real (o lives10 estava marcado sem permissão e aceitava; o YouTube mostrou um quadro do vídeo no lugar da capa "A CASA CAIU. VOCÊ, NÃO."). (26/11/2026)
 - Capas: além da cota diária, o YouTube limita a troca de capas por canal (429 "too many thumbnails recently" depois de 10 em poucas horas). Lote de capas: no máximo 10 por canal por dia, e não repetir o envio depois de um 429. (20/11/2026)
 - Mudança de estado em lote no banco: limitar a itens já publicados ou contar antes. Marcar "sem capa" pegou 847 itens ainda na fila, que precisaram voltar. (20/11/2026)
