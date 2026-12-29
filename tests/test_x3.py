@@ -422,6 +422,14 @@ class CortesDeFora(Base):
             cortes.passar(self.con, self.c())
         self.assertTrue(self.c()['cortes']['ligado'])
 
+    def test_situacao_diz_o_que_saiu(self):
+        for i, st in ((1, 'feito'), (2, 'aguardando'), (3, 'ignorado')):
+            db.add_item(self.con, canal='lives3', tipo='clip', pasta='', arquivos='[]', titulo='t', descricao='', texto_rs='', tags='', privacy='public', sha256=str(i), origem='x')
+            self.con.execute("INSERT INTO entregas(item_id,canal,destino,status,url,atualizado_em) VALUES(?,'lives3','youtube',?,'u','')", (i, st))
+        r = cortes.situacao(self.con, 'lives3', [1, 2])
+        self.assertEqual({k: v['youtube']['status'] for k, v in r['itens'].items()}, {'1': 'feito', '2': 'aguardando'})
+        self.assertEqual(r['canal'], {'lives_cortadas': 1, 'publicados': 1, 'na_fila': 1})
+
     def test_falha_no_meio_devolve_o_corte(self):
         with self.assertRaises(sqlite3.Error):
             cortes.passar(sqlite3.connect(':memory:'), self.c())

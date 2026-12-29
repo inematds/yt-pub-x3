@@ -235,6 +235,11 @@ def registrar_live(a):
     print('registrada')
 
 
+def situacao_cortes(a):
+    canal(a.canal)
+    print(json.dumps(cortes.situacao(db.connect(), a.canal, a.item), ensure_ascii=False))
+
+
 ap = argparse.ArgumentParser(prog='yt-pub-x3')
 sub = ap.add_subparsers(dest='cmd', required=True)
 p = sub.add_parser('enviar', help='põe uma pasta na fila')
@@ -306,5 +311,9 @@ p.add_argument('--data', default='')
 p.add_argument('--cortes', type=int, help='quantos cortes saíram; sem isto a live fica pendente')
 p.add_argument('--transcricao', default='')
 p.set_defaults(f=registrar_live)
+p = sub.add_parser('situacao-cortes', help='em JSON: o que saiu e o que está na fila (só leitura)')
+p.add_argument('canal')
+p.add_argument('item', type=int, nargs='*')
+p.set_defaults(f=situacao_cortes)
 a = ap.parse_args()
 a.f(a)

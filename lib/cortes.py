@@ -181,3 +181,17 @@ def registrar_externa(con, canal, video_id, titulo='', data_live='', qtd=None, t
     if qtd is not None:
         con.execute('UPDATE lives SET status=?, qtd_clips=MAX(qtd_clips,?), atualizado_em=? WHERE canal=? AND video_id=?',
                     ('cortada' if qtd else 'sem_topicos', qtd, db.agora(), canal['nome'], video_id))
+
+
+def situacao(con, nome, itens=()):
+    """Só leitura, para a máquina de cortes: como estão os itens que ela entregou e os cortes de live deste canal."""
+    out = {'itens': {}, 'canal': {'lives_cortadas': 0, 'publicados': 0, 'na_fila': 0}}
+    marcas = ','.join('?' * len(itens))
+    for i, d, st, url, motivo in con.execute(f'SELECT item_id,destino,status,url,motivo FROM entregas WHERE item_id IN ({marcas})', tuple(itens)):
+        out['itens'].setdefault(str(i), {})[d] = {'status': st, 'url': url or '', 'motivo': motivo or ''}
+    out['canal']['lives_cortadas'] = con.execute("SELECT COUNT(*) FROM lives WHERE canal=? AND status='cortada'", (nome,)).fetchone()[0]
+    for st, n in con.execute("""SELECT e.status,COUNT(*) FROM entregas e JOIN itens i ON i.id=e.item_id
+                                WHERE e.canal=? AND e.destino='youtube' AND i.tipo='clip' GROUP BY 1""", (nome,)):
+        if st in ('feito', 'aguardando', 'enviando', 'pausado'):
+            out['canal']['publicados' if st == 'feito' else 'na_fila'] += n
+    return out
