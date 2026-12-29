@@ -211,6 +211,22 @@ class Entrada(Base):
         self.assertEqual(self.st()['status'], 'aguardando')
         self.assertEqual(db.item(self.con, 1)['capa_status'], 'a_gerar')
 
+    def test_corte_da_maquina_entra_como_clip_e_usa_a_reserva(self):
+        self.dims['h.mp4'] = (1920, 1080, 300.0)
+        for nome, corte in (('a', True), ('b', None)):
+            d = self.pasta(nome, arquivos=['h.mp4'])
+            with open(f'{d}/h.mp4', 'ab') as f:
+                f.write(nome.encode())
+            post = json.load(open(f'{d}/post.json')); post['corte'] = corte
+            json.dump(post, open(f'{d}/post.json', 'w'))
+        self.assertEqual(self.varrer(), 2)
+        self.assertEqual([db.item(self.con, i)['tipo'] for i in (1, 2)], ['clip', 'video'])
+        self.assertEqual(db.proxima(self.con, 'lives3', 'youtube', 'clipes')['item_id'], 2)    # vídeo novo na frente
+        self.assertEqual(db.proxima(self.con, 'lives3', 'youtube', 'cortes')['item_id'], 1)    # horário reservado
+        d = self.pasta('c'); post = json.load(open(f'{d}/post.json')); post['corte'] = 'sim'
+        json.dump(post, open(f'{d}/post.json', 'w'))
+        self.assertEqual(self.varrer(), 0)
+
     def test_16_9_so_vai_para_rs_quando_pedido(self):
         self.dims['h.mp4'] = (1920, 1080, 179.0)
         self.pasta(arquivos=['h.mp4']); self.varrer()

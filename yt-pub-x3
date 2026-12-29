@@ -106,7 +106,7 @@ def enviar_arquivo(a):
         contexto = '\n\n'.join([a.contexto or ''] + [open(x, encoding='utf-8').read() for x in a.contexto_arquivo]).strip()
         post = {'tipo': 'video', 'titulo': a.titulo or '', 'descricao': a.descricao or '', 'contexto': contexto,
                 'tags': [t.strip() for t in a.tags.split(',') if t.strip()], 'sem_capa': a.sem_capa,
-                'quando': a.quando, 'origem': a.origem or 'produtor', 'redes_16x9': a.redes_16x9}
+                'quando': a.quando, 'origem': a.origem or 'produtor', 'redes_16x9': a.redes_16x9, 'corte': a.corte}
         with open(os.path.join(pasta, 'post.json'), 'w', encoding='utf-8') as f:
             json.dump(post, f, ensure_ascii=False)
         con = db.connect()
@@ -227,6 +227,7 @@ p.add_argument('--quando', default='fila', help='fila (padrão) ou AAAA-MM-DD HH
 p.add_argument('--sem-capa', action='store_true')
 p.add_argument('--esperar', type=int, help='segundos esperando o YouTube; imprime "Publicado: <url>"')
 p.add_argument('--redes-16x9', action='store_true', help='manda este 16:9 (menos de 3 min) também às redes; só quando o Nei pedir')
+p.add_argument('--corte', action='store_true', help='é corte de live: sai depois dos vídeos novos e pode usar o horário reservado')
 p.add_argument('--so-youtube', action='store_true', help='ignorado: todo vídeo vai às duas filas')
 p.set_defaults(f=enviar_arquivo)
 p = sub.add_parser('esperar', help='espera a publicação de um item no YouTube')

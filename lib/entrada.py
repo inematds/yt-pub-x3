@@ -138,6 +138,9 @@ def enfileirar_pasta(con, canal, origem, escrever=None, simular=False):
         raise Recusa('privacy inválido')
     if not isinstance(p.get('tags') or [], (list, str)):
         raise Recusa('tags inválidas')
+    # Corte de live vindo da máquina de cortes: fica atrás dos vídeos novos e pode usar o horário reservado (clipes.so_cortes).
+    if p.get('corte') not in (None, True, False) or (p.get('corte') and tipo != 'video'):
+        raise Recusa('corte só vale para vídeo, com true ou false')
     caminhos = [os.path.join(origem, n) for n in midias]
     if any(not os.path.getsize(c) for c in caminhos):
         raise Recusa('arquivo vazio')
@@ -182,7 +185,7 @@ def enfileirar_pasta(con, canal, origem, escrever=None, simular=False):
     tem_leg = os.path.exists(os.path.join(origem, 'legenda.srt'))
     con.execute('BEGIN IMMEDIATE')
     try:
-        item_id = db.add_item(con, canal=nome, tipo=tipo, pasta=destino, arquivos=json.dumps(arquivos), titulo=titulo,
+        item_id = db.add_item(con, canal=nome, tipo='clip' if p.get('corte') else tipo, pasta=destino, arquivos=json.dumps(arquivos), titulo=titulo,
                               descricao=descricao, texto_rs=texto, tags=str(tags), privacy=privacy, capa=capa,
                               capa_status='nao_leva' if p.get('sem_capa') else capa_inicial(tipo, capa, l, a, d), legenda=leg if tem_leg else '',
                               sha256=sha, origem=str(p.get('origem') or 'entrada'), quando=quando,
