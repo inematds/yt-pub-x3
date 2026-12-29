@@ -152,10 +152,11 @@ def passar(con, canal):
     nome, ligado = canal['nome'], canal['cortes']['ligado']
     canais.ligar_cortes(nome, False)        # primeiro desliga; quem já marcou 'cortando' aparece na conferência abaixo
     try:
-        if con.execute("SELECT 1 FROM lives WHERE canal=? AND status='cortando'", (nome,)).fetchone():
+        lives = con.execute('SELECT video_id,status FROM lives WHERE canal=? ORDER BY data_live, video_id', (nome,)).fetchall()    # uma leitura só
+        if any(st == 'cortando' for _, st in lives):
             raise RuntimeError(f'o x3 está cortando uma live do {nome} agora')
         r = {'pendentes': [], 'feitas': []}
-        for v, st in con.execute('SELECT video_id,status FROM lives WHERE canal=? ORDER BY data_live, video_id', (nome,)):
+        for v, st in lives:
             r['pendentes' if st in ('pendente', 'retentar') else 'feitas'].append(v)
         return r
     except Exception:
