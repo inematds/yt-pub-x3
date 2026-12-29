@@ -52,7 +52,7 @@ CATALOGO = [
     {'id': 'imersao', 'nome': 'Imersão diária (1 vídeo por canal)', 'projeto': 'imersao2026', 'tipo': 'agenda', 'imersao': True,
      'timers': [('imersao-diaria-pauta', 'pauta')], 'canais': [], 'nota': 'pauta 00:30 → trabalhadores geram → publica 16:00 no canal; até 10/12'},
     {'id': 'izabela', 'nome': 'Vigia Izabela (reel refeito com avatar)', 'projeto': 'wifi/vigia-izabela', 'tipo': 'agenda',
-     'timers': [('vigia-izabela', '')], 'canais': [('lives11', 'reel 9:16, até 2 por dia'), ('lives6', 'reel 9:16, quando o assunto é robô')], 'nota': '+ Telegram (INEMA.IA CONCEITOS no lives11, INEMA.ROBOT no lives6) e portal; redes pelo x3; só quando há reel novo'},
+     'timers': [('vigia-izabela', '')], 'canais': [('do assunto', 'reel 9:16, até 2 por dia')], 'nota': 'a ficha escolhe a live pelo assunto (Nei, 29/12/2026); + Telegram e portal; redes pelo x3; só quando há reel novo'},
     {'id': 'beprecht', 'nome': 'Vigia Beprecht (reel refeito com avatar)', 'projeto': 'wifi/vigia-beprecht', 'tipo': 'agenda',
      'timers': [('vigia-beprecht', '')], 'canais': [('lives2', 'reel 9:16, 1 por dia às 16:30')], 'nota': '+ Telegram INEMA.TDS e portal; redes pelo x3; reel novo ou o antigo mais visto'},
     {'id': 'depoviral', 'nome': 'Depoviral (demitidos pela IA, react de caso real)', 'projeto': 'depoviral', 'tipo': 'agenda',
