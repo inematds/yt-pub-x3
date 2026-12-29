@@ -1,6 +1,7 @@
 """Cortes: encontra lives novas, corta com o yt-clip e põe os clipes na fila do canal."""
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -181,6 +182,23 @@ def registrar_externa(con, canal, video_id, titulo='', data_live='', qtd=None, t
     if qtd is not None:
         con.execute('UPDATE lives SET status=?, qtd_clips=MAX(qtd_clips,?), atualizado_em=? WHERE canal=? AND video_id=?',
                     ('cortada' if qtd else 'sem_topicos', qtd, db.agora(), canal['nome'], video_id))
+
+
+def listar(con, nome):
+    """Só leitura, para a máquina de cortes: cada corte de live deste canal, de que live veio, como está e o link."""
+    out, lives = [], {}
+    for r in con.execute("""SELECT i.id,i.origem,i.titulo,i.arquivos,i.largura,i.altura,i.duracao,e.status,e.url,e.motivo,e.concluido_em
+                            FROM itens i JOIN entregas e ON e.item_id=i.id AND e.destino='youtube' WHERE e.canal=? AND i.tipo='clip' ORDER BY i.id""", (nome,)):
+        m = re.fullmatch(r'(?:live|migrado:[^:]*):([\w-]{11})(?:_\d+)?', r[1] or '')
+        arquivos = json.loads(r[3] or '[]')
+        out.append({'item': r[0], 'live': m[1] if m else '', 'titulo': r[2], 'arquivo': arquivos[0] if arquivos else '', 'vertical': (r[5] or 0) > (r[4] or 0),
+                    'duracao': r[6] or 0, 'status': r[7], 'url': r[8] or '', 'motivo': r[9] or '', 'quando': r[10] or ''})
+    usadas = {c['live'] for c in out}
+    for vid, titulo, data, novo in con.execute("""SELECT l.video_id,l.titulo,l.data_live,COALESCE(q.titulo,'') FROM lives l
+                            LEFT JOIN enriquecidas q ON q.canal=l.canal AND q.video_id=l.video_id WHERE l.canal=?""", (nome,)):
+        if vid in usadas:
+            lives[vid] = {'titulo': novo or titulo, 'data': data}
+    return {'cortes': out, 'lives': lives}
 
 
 def situacao(con, nome, itens=()):

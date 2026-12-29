@@ -430,6 +430,18 @@ class CortesDeFora(Base):
         self.assertEqual({k: v['youtube']['status'] for k, v in r['itens'].items()}, {'1': 'feito', '2': 'aguardando'})
         self.assertEqual(r['canal'], {'lives_cortadas': 1, 'publicados': 1, 'na_fila': 1})
 
+    def test_lista_cada_corte_com_a_live_e_o_link(self):
+        self.con.execute("INSERT OR REPLACE INTO lives(canal,video_id,titulo,data_live,status) VALUES('lives3','ABCDEFGHIJK','INEMA','2026-12-28','cortada')")
+        self.con.execute("INSERT INTO enriquecidas(canal,video_id,titulo) VALUES('lives3','ABCDEFGHIJK','LIVE: tema')")
+        for i, (canal, tipo, origem, st) in enumerate((('lives3', 'clip', 'live:ABCDEFGHIJK', 'feito'), ('lives3', 'clip', 'migrado:lives3:ABCDEFGHIJ_9', 'aguardando'),
+                                                       ('lives3', 'clip', 'migrado:lives3:ABCDEFGHIJK_9', 'aguardando'), ('lives3', 'video', 'live:ABCDEFGHIJK', 'feito'), ('lives4', 'clip', 'live:ABCDEFGHIJK', 'feito')), 1):
+            db.add_item(self.con, canal=canal, tipo=tipo, pasta='', arquivos='["/v/%d.mp4"]' % i, titulo=f't{i}', descricao='', texto_rs='', tags='', privacy='public', sha256=str(i), origem=origem)
+            self.con.execute("INSERT INTO entregas(item_id,canal,destino,status,url,atualizado_em) VALUES(?,?,'youtube',?,?,'')", (i, canal, st, 'https://y/1' if st == 'feito' else ''))
+        r = cortes.listar(self.con, 'lives3')
+        self.assertEqual([(c['item'], c['live'], c['status'], c['url'], c['arquivo']) for c in r['cortes']],
+                         [(1, 'ABCDEFGHIJK', 'feito', 'https://y/1', '/v/1.mp4'), (2, '', 'aguardando', '', '/v/2.mp4'), (3, 'ABCDEFGHIJK', 'aguardando', '', '/v/3.mp4')])
+        self.assertEqual(r['lives'], {'ABCDEFGHIJK': {'titulo': 'LIVE: tema', 'data': '2026-12-28'}})
+
     def test_falha_no_meio_devolve_o_corte(self):
         with self.assertRaises(sqlite3.Error):
             cortes.passar(sqlite3.connect(':memory:'), self.c())

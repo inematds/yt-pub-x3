@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import re
+import sqlite3
 import shutil
 import sys
 import tempfile
@@ -240,6 +241,12 @@ def situacao_cortes(a):
     print(json.dumps(cortes.situacao(db.connect(), a.canal, a.item), ensure_ascii=False))
 
 
+def listar_cortes(a):
+    canal(a.canal)
+    con = sqlite3.connect(f'file:{config.db_path()}?mode=ro', uri=True, timeout=30)     # o painel da máquina de cortes chama a cada abertura: nada de preparar o banco
+    print(json.dumps(cortes.listar(con, a.canal), ensure_ascii=False))
+
+
 ap = argparse.ArgumentParser(prog='yt-pub-x3')
 sub = ap.add_subparsers(dest='cmd', required=True)
 p = sub.add_parser('enviar', help='põe uma pasta na fila')
@@ -315,5 +322,8 @@ p = sub.add_parser('situacao-cortes', help='em JSON: o que saiu e o que está na
 p.add_argument('canal')
 p.add_argument('item', type=int, nargs='*')
 p.set_defaults(f=situacao_cortes)
+p = sub.add_parser('listar-cortes', help='em JSON: cada corte de live do canal, com situação e link (só leitura)')
+p.add_argument('canal')
+p.set_defaults(f=listar_cortes)
 a = ap.parse_args()
 a.f(a)
