@@ -1001,6 +1001,39 @@ class Painel(Base):
             ordem.append(e['item_id']); db.concluir(self.con, e['id'], 'feito')
         self.assertEqual(ordem, [3, 4, 1, 2])
 
+    def test_horario_reservado_so_leva_corte_16x9(self):
+        for n, tipo, l, a in ((1, 'video', 1920, 1080), (2, 'clip', 1080, 1920), (5, 'clip', 1440, 1080), (3, 'clip', 1920, 1080), (4, 'video', 1920, 1080)):
+            self.con.execute("INSERT INTO itens(id,canal,tipo,pasta,arquivos,titulo,descricao,sha256,origem,quando,criado_em,largura,altura,duracao) VALUES(?,'lives3',?,'p','[]',?,'d',?,'o','fila','x',?,?,600)", (n, tipo, f't{n}', f's{n}', l, a))
+            db.add_entrega(self.con, n, 'lives3', 'youtube')
+        c = canais.carregar()
+        c['lives3'] = canais.normaliza('lives3', {'ativo': True, 'clipes': {'horarios': ['06:20', '11:15'], 'so_cortes': ['06:15', '18:15']}})
+        self.assertEqual(c['lives3']['clipes']['so_cortes'], ['06:20'])   # vale pela hora; hora desligada não conta
+        saiu = []
+        def roda(hm):
+            j = db.add_job(self.con, 'lives3', 'publicar', f'2026-01-01 {hm}:00', json.dumps({'destino': 'youtube', 'grupo': 'clipes'}), f'r{len(saiu)}{hm}')
+            with mock.patch.dict(runner.PUBLICADORES, {'youtube': lambda canal, it, log=print: (saiu.append(it['id']), ('r', 'u'))[1]}):
+                return runner.executar(self.con, self.con.execute('SELECT * FROM jobs WHERE id=?', (j,)).fetchone(), c, False, lambda m: None)
+        roda('06:20')
+        self.assertEqual(saiu, [3])
+        roda('06:20')
+        self.assertEqual(saiu, [3])      # sem corte 16:9, o horário reservado fica vazio
+        roda('11:15')
+        self.assertEqual(saiu, [3, 1])   # nos outros, vídeo novo continua na frente
+
+    def test_previsao_respeita_horario_reservado(self):
+        slots = ['01 06:15', '01 11:15', '01 14:15', '02 06:15', '02 11:15', '02 14:15']
+        slots = [f'2026-01-{x}' for x in slots]
+        h, r = ['06:15', '11:15', '14:15'], ['06:15']
+        with mock.patch.object(painel, '_proximos', lambda hs, n: slots[:n]):
+            self.assertEqual([x[8:] for x in painel._previsao_clipes([0, 0, 0, 1, 1], h, r)], ['01 11:15', '01 14:15', '02 11:15', '01 06:15', '02 06:15'])
+            self.assertEqual([x[8:] for x in painel._previsao_clipes([0, 0], h, r)], ['01 11:15', '01 14:15'])       # sem corte, a reserva fica vazia
+            self.assertEqual([x[8:] for x in painel._previsao_clipes([0, 1], h, [])], ['01 06:15', '01 11:15'])      # sem reserva, como antes
+        self.assertEqual(painel._previsao_clipes([0], ['06:15'], ['06:15']), [''])
+        n = lambda hs, so: canais.normaliza('x', {'clipes': {'horarios': hs, 'so_cortes': so}})['clipes']['so_cortes']
+        self.assertEqual(n(['06:15', '06:45'], ['06:15']), ['06:15'])
+        self.assertEqual(n(['06:20', '06:45'], ['06:15']), ['06:20'])
+        self.assertEqual(n(['11:15'], ['06:15']), [])
+
     def test_erro_do_caminho_das_redes_pausa_sem_gastar_tentativa(self):
         def tipo(saida, cod=1):
             r = subprocess.CompletedProcess([], cod, saida, '')

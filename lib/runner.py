@@ -194,6 +194,8 @@ def executar(con, job, canais, simular, log=print):
         elif t == 'publicar':
             pode, motivo = disponivel(con, canal, p['destino'])
             grupo = p.get('grupo') or ('outros' if p['destino'] == 'youtube' and canal['clipes']['horarios'] else None)
+            if grupo == 'clipes' and job['run_at'][11:16] in canal['clipes']['so_cortes']:
+                grupo = 'cortes'  # horário reservado (Nei, 29/12/2026): sem corte na fila, nada sai
             e = db.proxima(con, canal['nome'], p['destino'], grupo) if pode else None
             r = motivo or ('fila vazia' if not e else publicar_entrega(con, canal, e, simular, log))
         elif t == 'publicar_entrega':

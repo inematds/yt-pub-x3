@@ -280,6 +280,24 @@ def _proximos(horarios, n):
     return out[:n]
 
 
+def _previsao_clipes(cortes, horarios, so_cortes):
+    """Horário de cada vídeo da fila de clipes, na ordem dada (True = corte 16:9). Horário reservado só leva corte."""
+    out, livres = [''] * len(cortes), collections.deque(range(len(cortes)))
+    so_corte = collections.deque(i for i in livres if cortes[i])
+    usados = set()
+    for q in _proximos(horarios, len(cortes) * len(horarios)):
+        fila = so_corte if q[11:] in so_cortes else livres
+        while fila and fila[0] in usados:
+            fila.popleft()
+        if fila:
+            i = fila.popleft()
+            usados.add(i)
+            out[i] = q
+        if len(usados) == len(cortes):
+            break
+    return out
+
+
 def _dias(n, horarios):
     return -(-n // len(horarios)) if n and horarios else 0
 
@@ -348,14 +366,18 @@ def filas(con, canais, limite=30, busca='', tipo='', canal=''):
             continue
         ligado = c['ativo'] and runner.ligado(con, c, 'youtube')
         base = "FROM entregas e JOIN itens i ON i.id=e.item_id WHERE e.canal=? AND e.destino='youtube' AND e.status='aguardando'"
-        linhas = con.execute(f"""SELECT i.titulo, i.origem, i.quando, i.largura, i.altura, i.duracao, {db.E_CLIPE} clipe {base}
+        linhas = con.execute(f"""SELECT i.titulo, i.origem, i.quando, i.largura, i.altura, i.duracao, {db.E_CLIPE} clipe, {db.E_CORTE} corte {base}
             ORDER BY (i.quando='fila' AND i.tipo='clip'), e.id""", (nome,)).fetchall()
         total, n_clipes = len(linhas), sum(r['clipe'] for r in linhas)
         h_yt, h_clip = c['youtube']['horarios'], c['clipes']['horarios']
         # O horário depende da posição na fila inteira, por isso é calculado antes de filtrar.
         if h_clip:
-            dias = max(_dias(total - n_clipes, h_yt), _dias(n_clipes, h_clip))
-            prox = {1: iter(_proximos(h_clip, n_clipes) if ligado else []), 0: iter(_proximos(h_yt, total - n_clipes) if ligado else [])}
+            abertos = [h for h in h_clip if h not in c['clipes']['so_cortes']]   # vídeo novo só cabe nestes
+            novos = sum(r['clipe'] and not r['corte'] for r in linhas)
+            # Vídeo novo sem horário nenhum: a fila não tem fim previsto, então não estima.
+            dias = 0 if novos and not abertos else max(_dias(total - n_clipes, h_yt), _dias(n_clipes, h_clip), _dias(novos, abertos))
+            na_fila = [r['corte'] for r in linhas if r['clipe'] and r['quando'] == 'fila']
+            prox = {1: iter(_previsao_clipes(na_fila, h_clip, c['clipes']['so_cortes']) if ligado else []), 0: iter(_proximos(h_yt, total - n_clipes) if ligado else [])}
         else:
             dias = _dias(total, h_yt)
             todos = iter(_proximos(h_yt, total) if ligado else [])

@@ -20,6 +20,9 @@ rs:
   instagram: meuperfil
   tiktok: meuperfil
   # horarios: ["09:00"]  # opcional; sem isso usa os do YouTube
+clipes:                  # horários de vídeo (16:9 e longos); sem isso, saem nos horários do YouTube
+  horarios: []
+  so_cortes: []          # destes, os reservados só para corte de live 16:9, ex.: ["06:15"]; sem corte na fila, nada sai
 cortes:
   ligado: false
   horarios: ["01:35"]

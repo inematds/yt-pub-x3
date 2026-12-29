@@ -58,6 +58,8 @@ Marcas até 26/12/2026 (histórico): lives3/31 FTD 7908265 · lives4/12 inema.td
 
 Copiar de `~/projetos/yt-pub-livesx/scripts` (commit de 15/11): `yt-clip`, `analise_cortes.py`, `ia_motor.py`, `ia.yaml`. Não mudar motor nem modelo. `yt-clip --ai <modo> -- <video_id>` com `LIVES_DIR` e `GWS_CONFIG_DIR`; lê `prompt_cortes.txt` do config; gera `<lives_dir>/<id>/clips_manifest.json` (file, title, description, tags, duration) e `topics.json`. Com clipes = cortada; `topics.json` sem tópicos = sem_topicos. Rodar por `~/projetos/wifi/scripts/fila-vaga`. Importar o histórico do lives1 (303 lives cortadas) antes de ligar. lives1: `corte_horarios` 01:35, 02:35, 03:35, 04:35; máximo 1 por dia; `ai_mode` claude-api (conferir no `ia.yaml`). Na migração, só um sistema corta por vez.
 
+Horário reservado (Nei, 29/12/2026: "reserva 1 horário do lives1 como clip (16x9) só para cortes"): `clipes.so_cortes` no canal. Vale pela hora, então trocar o minuto no painel não desfaz a reserva. No lives1 é o das 06:15; nos outros horários o vídeo novo continua na frente do corte (Nei, 16/12/2026).
+
 ## Textos e capas
 
 Reaproveitar a lógica de `gerar_metadados` e `arte_codex`/`gerar_thumb` do `~/projetos/yt-pubx/yt-pubx`, **sem a `arte_reserva`**. Capa roda depois do upload, em job separado; falha = capa pendente + aviso.

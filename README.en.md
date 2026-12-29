@@ -76,7 +76,7 @@ python3 dashboard/server.py 8090               # http://127.0.0.1:8090
 
 **Metricool connector.** The publisher is an external program specified by `X3_METRICOOL_VIDEO` (default: `~/projetos/metricool-inematds/publicar.sh`). It receives `<video> <legenda.txt> <repo-público>` and the `MARCA` and `REDES` variables. Outputs: `0` scheduled (print `Metricool: <url>`), `2` format rejected, anything else = retry. It must be idempotent. Media is stored publicly in the `X3_METRICOOL_REPO` repo so Metricool can download it: use your own repo and keep this in mind for unreleased content. Photos and carousels use `scripts/metricool-imagens.sh`, which expects the same structure in `X3_METRICOOL_DIR`.
 
-**Clips.** `scripts/yt-clip` uses `yt-dlp`, `ffmpeg`, the engine in `scripts/ia.yaml`, and `prompt_cortes.txt` in `config_dir`. It uses `fila-vaga` only if it exists.
+**Clips.** `scripts/yt-clip` uses `yt-dlp`, `ffmpeg`, the engine in `scripts/ia.yaml`, and `prompt_cortes.txt` in `config_dir`. It uses `fila-vaga` only if it exists. To guarantee a spot for clips, reserve a time slot in the channel record (`clipes.so_cortes`): only 16:9 livestream clips are published in it; with no clip in the queue, nothing is published.
 
 **AI-generated cover images and text** use the local `yt-pubx` (`scripts/ia_ytpubx.py`). Without it, provide the text in `post.json` and put `capa.jpg` in the folder. Notifications use `avisa-v3.sh` on the INEMA computer; on another computer, they appear in the log and dashboard.
 

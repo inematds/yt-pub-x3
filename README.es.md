@@ -76,7 +76,7 @@ python3 dashboard/server.py 8090               # http://127.0.0.1:8090
 
 **Conector de Metricool.** El publicador es un programa externo, indicado por `X3_METRICOOL_VIDEO` (valor predeterminado: `~/projetos/metricool-inematds/publicar.sh`). Recibe `<video> <legenda.txt> <repo-público>` y las variables `MARCA` y `REDES`. Resultados: `0` programado (imprime `Metricool: <url>`), `2` formato rechazado, otro valor = volver a intentar. Debe ser idempotente. El medio queda público en el repo de `X3_METRICOOL_REPO`, para que Metricool pueda descargarlo: usa un repo propio y tenlo en cuenta para contenido inédito. Las fotos y los carruseles usan `scripts/metricool-imagens.sh`, que espera la misma estructura en `X3_METRICOOL_DIR`.
 
-**Recortes.** `scripts/yt-clip` usa `yt-dlp`, `ffmpeg`, el motor de `scripts/ia.yaml` y `prompt_cortes.txt` en `config_dir`. Usa `fila-vaga` solo si existe.
+**Recortes.** `scripts/yt-clip` usa `yt-dlp`, `ffmpeg`, el motor de `scripts/ia.yaml` y `prompt_cortes.txt` en `config_dir`. Usa `fila-vaga` solo si existe. Para asegurar un espacio para los cortes, reserva un horario en la ficha del canal (`clipes.so_cortes`): en él solo se publican cortes de directos en 16:9; si no hay ningún corte en la cola, no se publica nada.
 
 **Las portadas y los textos con IA** usan el `yt-pubx` local (`scripts/ia_ytpubx.py`). Si no está disponible, indica los textos en `post.json` y coloca `capa.jpg` en la carpeta. Las notificaciones usan `avisa-v3.sh` en la computadora de INEMA; en otra, aparecen en el registro y el panel.
 

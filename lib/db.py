@@ -97,13 +97,14 @@ def entrega(con, eid):
 
 # Regra do Nei (18/11/2026): Short sai nos horários de imports; vídeo sai nos horários de clipes.
 E_CLIPE = "(NOT (i.largura>0 AND i.altura>0 AND i.largura<i.altura AND i.duracao<=180))"
+E_CORTE = "(i.tipo='clip' AND i.altura>0 AND ABS(i.largura*9 - i.altura*16) <= i.altura*0.5)"   # 16:9, com folga de ~3%
 
 
 def proxima(con, canal, destino, grupo=None):
-    """Próxima da fila normal. `grupo`: 'clipes', 'outros' ou None para todos.
+    """Próxima da fila normal. `grupo`: 'clipes', 'cortes' (só corte de live 16:9), 'outros' ou None para todos.
 
     Vídeo novo passa na frente de corte de live (Nei, 16/12/2026); dentro de cada tipo, por ordem de chegada."""
-    filtro = {'clipes': f'AND {E_CLIPE}', 'outros': f'AND NOT {E_CLIPE}'}.get(grupo, '')
+    filtro = {'clipes': f'AND {E_CLIPE}', 'outros': f'AND NOT {E_CLIPE}', 'cortes': f'AND {E_CORTE}'}.get(grupo, '')
     return con.execute(f"""SELECT e.* FROM entregas e JOIN itens i ON i.id=e.item_id
         WHERE e.canal=? AND e.destino=? AND e.status='aguardando' AND i.quando='fila' {filtro}
         ORDER BY (i.tipo='clip'), e.id LIMIT 1""", (canal, destino)).fetchone()

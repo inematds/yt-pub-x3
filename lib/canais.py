@@ -15,7 +15,7 @@ YOUTUBE = {'ligado': True, 'horarios': [], 'privacy': 'public', 'categoria': '27
 RS = {'provedor': '', 'ligado': False, 'marca': '', 'blog_id': '', 'redes': [], 'instagram': '', 'tiktok': '',
       'facebook': '', 'facebook_id': '',  # nome e número da página (o Metricool só devolve o número)
       'horarios': None, 'nota': '', 'so_imagens': False}
-CLIPES = {'horarios': []}
+CLIPES = {'horarios': [], 'so_cortes': []}   # so_cortes: horários de clipes reservados para corte de live 16:9
 CORTES = {'ligado': False, 'horarios': [], 'max_por_dia': 1, 'ai_modo': 'claude-api'}
 ENRIQUECER = {'ligado': False, 'horarios': [], 'max_por_vez': 3, 'prompt': ''}
 # Cota do YouTube vira à meia-noite do Pacífico (04:00/05:00 de Brasília): sobe às 03:30 com a cota que sobrou do dia.
@@ -37,6 +37,11 @@ def normaliza(nome, bruto):
     c['cortes'] = {**CORTES, **(bruto.get('cortes') or {})}
     c['clipes'] = {**CLIPES, **(bruto.get('clipes') or {})}
     c['clipes']['horarios'] = _lista(c['clipes']['horarios'])
+    # A reserva vale pela hora: trocar o minuto no painel não a desfaz; desligar a hora desfaz.
+    reserva, hs = [], c['clipes']['horarios']
+    for r in _lista(c['clipes']['so_cortes']):   # cada reserva vale para um horário só: o exato ou o primeiro da mesma hora
+        reserva += ([h for h in hs if h == r] or [h for h in hs if h[:2] == r[:2]])[:1]
+    c['clipes']['so_cortes'] = sorted(set(reserva))
     c['youtube']['horarios'] = _lista(c['youtube']['horarios'])
     c['cortes']['horarios'] = _lista(c['cortes']['horarios'])
     c['enriquecer'] = {**ENRIQUECER, **(bruto.get('enriquecer') or {})}
