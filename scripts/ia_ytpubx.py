@@ -25,7 +25,7 @@ pasta = p.get('pasta') or os.getcwd()
 
 
 def capa():
-    """Capa pela Agnes: o motor de textos escolhe o gancho e a cena, a Agnes desenha sem texto, o yt-pubx compõe a manchete."""
+    """Capa por agnes ou inemaimg: o motor de textos escolhe o gancho e a cena, o gerador desenha sem texto, o yt-pubx compõe a manchete."""
     txt = yp.codex(f'''Você cria a capa (thumbnail 16:9) de um vídeo do YouTube em português do Brasil.
 Vídeo: "{p['titulo']}"
 Do que trata: {p.get('descricao') or '(só o título)'}
@@ -37,17 +37,19 @@ Responda SOMENTE um JSON com:
     gancho, cena = d['gancho'].strip(), d['cena'].strip()
     if not cena or not 1 <= len(gancho.split()) <= 6:
         raise SystemExit(f'gancho ou cena fora do pedido: {gancho!r}')
-    arte = os.path.join(pasta, 'arte-agnes.png')
+    arte = os.path.join(pasta, f"arte-{p['motor']}.png")
     cmd = os.environ.get('INEMA_IMAGEM_CMD') or os.path.expanduser('~/projetos/wifi/scripts/inema-imagem')
-    r = subprocess.run([cmd, '--criar', '--motor', 'agnes', '--pronto', '--tamanho', '1280x720', '-o', arte],
-                       input=cena, capture_output=True, text=True, timeout=1700)
+    # Só este gerador: quem decide a reserva é o gerar_capa.
+    env = {**os.environ, 'INEMA_IMAGEM_MOTOR': p['motor'], 'INEMA_IMAGEM_MODELO': p.get('modelo', ''), 'INEMA_IMAGEM_RESERVA': ''}
+    r = subprocess.run([cmd, '--criar', '--motor', p['motor'], '--pronto', '--tamanho', '1280x720', '-o', arte],
+                       input=cena, env=env, capture_output=True, text=True, timeout=1700)
     if r.returncode:
         raise SystemExit((r.stderr or r.stdout).strip()[-300:])
     yp.compor_thumb(arte, gancho, c.get('thumb', {}), p['saida'])
     return {'capa': p['saida'], 'gancho': gancho, 'cena': cena}
 
 
-# A capa do Codex é a thumb viral em lib/ia.py, com o texto desenhado na arte; aqui só a da Agnes.
+# A capa do Codex é a thumb viral em lib/ia.py, com o texto desenhado na arte; aqui só a de agnes e inemaimg.
 if p.get('acao') == 'capa':
     print(json.dumps(capa(), ensure_ascii=False))
 elif p.get('acao') == 'enriquecer':

@@ -127,7 +127,7 @@ The queue is a database: view and change it through the panel or the commands, n
 | 6 | Validate: format, duplicates, and text | automatic; `contexto` uses Codex | ⚙️ hub · 🤖 Codex |
 | 7 | Cut livestreams into clips for channels with clips enabled | automatic | ⚙️ hub · 🤖 AI in `scripts/ia.yaml` |
 | 8 | Publish 1 item per scheduled time, separately for each destination | automatic | ⚙️ hub |
-| 9 | Add a cover image when allowed (Codex or Agnes, set in `INEMA_IMAGEM_MOTOR__X3`) | automatic | ⚙️ hub · 🤖 Codex or Agnes |
+| 9 | Add a cover image when allowed (generator and fallback set by `INEMA_IMAGEM_MOTOR` and `INEMA_IMAGEM_RESERVA`) | automatic | ⚙️ hub · 🤖 chosen generator |
 | 10 | Monitor, pause, skip, or resend | `http://127.0.0.1:8090` (rede: `http://<ip>:8090`, com senha) | 🧠 Nei |
 
 ## What to put in the folder

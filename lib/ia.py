@@ -1,7 +1,8 @@
 """Textos (motor do ia.yaml do yt-pubx) e capas, usando o yt-pubx em processo separado.
 
-Quem faz a capa: INEMA_IMAGEM_MOTOR__X3 (ambiente ou ~/.config/inema/modelos.env): codex (padrão) | agnes.
-Se o Codex falhar e INEMA_IMAGEM_RESERVA for agnes:<modelo>, a Agnes assume. A Agnes erra letra: a arte sai sem texto e a manchete entra por código."""
+Quem faz a capa é o que está no exb, bloco Recursos, linha Imagem (Nei, 30/12/2026: "o x3 e x4 têm de seguir o que o exb tem configurado"):
+INEMA_IMAGEM_MOTOR e, se ele falhar, INEMA_IMAGEM_RESERVA, lidos do ~/.config/inema/modelos.env a cada capa. Não há escolha só do x3.
+Agnes e inemaimg erram letra: a arte sai sem texto e a manchete entra por código."""
 import json
 import os
 import subprocess
@@ -30,43 +31,48 @@ def enriquecer_live(canal, pedido):
 
 
 def _central(nome):
-    if nome in os.environ:
-        return os.environ[nome].strip()
+    """Só o arquivo que o exb grava: variável solta no ambiente não pode vencer o painel."""
     try:
         with open(os.path.expanduser(os.environ.get('INEMA_MODELOS_ENV') or '~/.config/inema/modelos.env'), encoding='utf-8') as f:
-            return next((l.split('=', 1)[1].strip() for l in reversed(f.readlines()) if l.startswith(nome + '=')), '')
+            return next((l.split('=', 1)[1].strip().strip('"\'') for l in reversed(f.readlines()) if l.startswith(nome + '=')), '')
     except OSError:
         return ''
 
 
+MOTORES_CAPA = ('codex', 'agnes', 'inemaimg')
+
+
 def gerar_capa(canal, titulo, descricao, pasta):
-    motor = _central('INEMA_IMAGEM_MOTOR__X3') or 'codex'
-    if motor == 'agnes':
-        return capa_agnes(canal, titulo, descricao, pasta)
-    if motor != 'codex':
-        raise RuntimeError(f'INEMA_IMAGEM_MOTOR__X3 inválido: {motor} (codex | agnes)')
+    motor = _central('INEMA_IMAGEM_MOTOR') or 'codex'
+    reserva, _, modelo_reserva = _central('INEMA_IMAGEM_RESERVA').partition(':')
+    if motor not in MOTORES_CAPA:
+        raise RuntimeError(f"INEMA_IMAGEM_MOTOR inválido: {motor} ({' | '.join(MOTORES_CAPA)})")
     try:
-        return capa_codex(canal, titulo, descricao, pasta)
+        return _capa(motor, _central('INEMA_IMAGEM_MODELO'), canal, titulo, descricao, pasta)
     except Exception as e:
-        if _central('INEMA_IMAGEM_RESERVA').partition(':')[0] != 'agnes':
+        if reserva == motor or reserva not in MOTORES_CAPA:
             raise
         try:
-            return capa_agnes(canal, titulo, descricao, pasta)
+            return _capa(reserva, modelo_reserva, canal, titulo, descricao, pasta)
         except Exception as r:
-            raise RuntimeError(f'{str(e)[-140:]} | reserva agnes: {str(r)[-140:]}') from r
+            raise RuntimeError(f'{str(e)[-140:]} | reserva {reserva}: {str(r)[-140:]}') from r
 
 
-def capa_agnes(canal, titulo, descricao, pasta):
-    """Arte da Agnes (API externa, US$ 0) sem texto + manchete por código. O gancho e a cena vêm do motor de textos."""
+def _capa(motor, modelo, *a):
+    return capa_codex(*a) if motor == 'codex' else capa_arte(motor, modelo, *a)
+
+
+def capa_arte(motor, modelo, canal, titulo, descricao, pasta):
+    """Arte sem texto (agnes: API externa, US$ 0; inemaimg: local) + manchete por código. O gancho e a cena vêm do motor de textos."""
     saida = os.path.join(pasta, 'capa-x3')
     os.makedirs(saida, exist_ok=True)
     jpg = os.path.join(saida, 'capa.jpg')
     if os.path.exists(jpg):
         os.remove(jpg)  # sobra de tentativa anterior não pode passar por capa nova
-    _chamar({'acao': 'capa', 'canal': canal, 'tipo': 'video', 'titulo': titulo, 'descricao': (descricao or '')[:600],
+    _chamar({'acao': 'capa', 'motor': motor, 'modelo': modelo, 'canal': canal, 'tipo': 'video', 'titulo': titulo, 'descricao': (descricao or '')[:600],
              'pasta': saida, 'saida': jpg}, 2400)
     if not os.path.isfile(jpg):
-        raise RuntimeError('Agnes não gerou a capa')
+        raise RuntimeError(f'{motor} não gerou a capa')
     return jpg
 
 
@@ -81,6 +87,9 @@ def capa_codex(canal, titulo, descricao, pasta):
         raise RuntimeError(f'gerador de thumb ausente: {script}')
     saida = os.path.join(pasta, 'capa-x3')
     os.makedirs(saida, exist_ok=True)
+    for sobra in ('capa.jpg', os.path.join('capa', 'arte.png')):   # de tentativa anterior: não pode passar por capa nova
+        if os.path.exists(os.path.join(saida, sobra)):
+            os.remove(os.path.join(saida, sobra))
     pedido = os.path.join(saida, 'pedido.json')
     with open(pedido, 'w', encoding='utf-8') as f:
         json.dump([{'id': 'capa', 'titulo': titulo, 'resumo': (descricao or '')[:400]}], f, ensure_ascii=False)

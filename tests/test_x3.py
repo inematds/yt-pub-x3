@@ -34,8 +34,7 @@ class Base(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.t, True)
         amb = {'X3_DB': f'{self.t}/d/x3.db', 'X3_ENTRADA': f'{self.t}/entrada', 'X3_CANAIS': f'{self.t}/canais', 'X3_ACERVO': f'{self.t}/acervo',
                'X3_RECUSADOS': f'{self.t}/rec', 'X3_HISTORICO_YTPUBX': f'{self.t}/hist.jsonl', 'X3_LEGADO': f'{self.t}/legado', 'X3_PUBLICAR': '1',
-               'X3_LOGIN_DIR': f'{self.t}/login', 'X3_CATALOGO': f'{self.t}/catalogo', 'INEMA_MODELOS_ENV': f'{self.t}/modelos.env',
-               'INEMA_IMAGEM_MOTOR__X3': '', 'INEMA_IMAGEM_RESERVA': ''}
+               'X3_LOGIN_DIR': f'{self.t}/login', 'X3_CATALOGO': f'{self.t}/catalogo', 'INEMA_MODELOS_ENV': f'{self.t}/modelos.env'}
         p = mock.patch.dict(os.environ, amb)
         p.start()
         self.addCleanup(p.stop)
@@ -373,6 +372,10 @@ class Capa(Base):
         with self._gerador(False), self.assertRaises(RuntimeError):
             runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/q')
 
+    def _exb(self, **v):
+        with open(f'{self.t}/modelos.env', 'w') as f:
+            f.write(''.join(f'INEMA_IMAGEM_{k}={x}\n' for k, x in v.items()))
+
     def _agnes(self, falha=None):
         def chamar(pedido, tempo=0):
             if falha:
@@ -382,11 +385,12 @@ class Capa(Base):
         return mock.patch.object(ia, '_chamar', side_effect=chamar)
 
     def test_capa_pela_agnes_quando_escolhida_nao_chama_o_codex(self):
-        with mock.patch.dict(os.environ, {'INEMA_IMAGEM_MOTOR__X3': 'agnes'}), self._agnes() as a, \
+        self._exb(MOTOR='agnes')
+        with self._agnes() as a, \
              mock.patch.object(ia, 'capa_codex', side_effect=AssertionError('chamou o Codex')):
             self.assertEqual(runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p'), f'{self.t}/p/capa-x3/capa.jpg')
         self.assertEqual(a.call_args.args[0]['acao'], 'capa')
-        with mock.patch.dict(os.environ, {'INEMA_IMAGEM_MOTOR__X3': 'agnes'}), self._agnes('503'), self.assertRaises(RuntimeError):
+        with self._agnes('503'), self.assertRaises(RuntimeError):
             runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p')
         self.assertFalse(os.path.exists(f'{self.t}/p/capa-x3/capa.jpg'))  # a capa antiga não passa por nova
 
@@ -395,8 +399,23 @@ class Capa(Base):
             with self.assertRaises(RuntimeError):
                 runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p')
             a.assert_not_called()
-            with mock.patch.dict(os.environ, {'INEMA_IMAGEM_RESERVA': 'agnes:agnes-image-2.1-flash'}):
-                self.assertTrue(runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p').endswith('capa.jpg'))
+            self._exb(MOTOR='codex', RESERVA='agnes:agnes-image-2.1-flash')
+            self.assertTrue(runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p').endswith('capa.jpg'))
+            self._exb(MOTOR='codex', RESERVA='inemaimg:flux2-klein')
+            runner.gerar_capa('lives3', 'Titulo', 'D', f'{self.t}/p')
+            self.assertEqual([(c.args[0]['motor'], c.args[0]['modelo']) for c in a.call_args_list],
+                             [('agnes', 'agnes-image-2.1-flash'), ('inemaimg', 'flux2-klein')])
+
+    def test_capa_segue_o_exb_a_cada_vez_e_nada_mais_vence(self):
+        with mock.patch.object(ia, '_capa', side_effect=lambda m, *a: m), \
+             mock.patch.dict(os.environ, {'INEMA_IMAGEM_MOTOR': 'inemaimg', 'INEMA_IMAGEM_MOTOR__X3': 'agnes'}):
+            self._exb(MOTOR='codex', MOTOR__X3='agnes')
+            self.assertEqual(ia.gerar_capa('lives3', 'T', 'D', self.t), 'codex')
+            self._exb(MOTOR='"agnes"')        # o exb aceita valor entre aspas
+            self.assertEqual(ia.gerar_capa('lives3', 'T', 'D', self.t), 'agnes')
+            self._exb(MOTOR='outro', RESERVA='agnes:x')
+            with self.assertRaises(RuntimeError):
+                ia.gerar_capa('lives3', 'T', 'D', self.t)
 
 
 class CortesDeFora(Base):

@@ -127,7 +127,7 @@ La cola es una base de datos: consúltela y modifíquela desde el panel o con lo
 | 6 | Validar: formato, repetición y textos | automático; `contexto` usa Codex | ⚙️ hub · 🤖 Codex |
 | 7 | Recortar transmisiones en vivo para crear clips, en los canales con recortes activados | automático | ⚙️ hub · 🤖 IA de `scripts/ia.yaml` |
 | 8 | Publicar 1 elemento por horario, por separado para cada destino | automático | ⚙️ hub |
-| 9 | Aplicar la portada cuando esté permitido (Codex o Agnes, en `INEMA_IMAGEM_MOTOR__X3`) | automático | ⚙️ hub · 🤖 Codex o Agnes |
+| 9 | Aplicar la portada cuando esté permitido (generador y reserva definidos en `INEMA_IMAGEM_MOTOR` e `INEMA_IMAGEM_RESERVA`) | automático | ⚙️ hub · 🤖 generador elegido |
 | 10 | Revisar, pausar, omitir o volver a enviar | `http://127.0.0.1:8090` (rede: `http://<ip>:8090`, com senha) | 🧠 Nei |
 
 ## Qué colocar en la carpeta
