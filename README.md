@@ -113,7 +113,7 @@ Cada canal tem uma ficha: `canais/<canal>.yaml`. O modelo comentado é `canais/_
 
 A fila é um banco de dados: veja e mude pelo painel ou pelos comandos, não direto no arquivo. Um vídeo já publicado pode ir para outro disco, com um atalho (link simbólico) no lugar dele.
 
-**Cortes feitos fora.** A [Máquina de Cortes](https://github.com/inematds/maquina-de-cortes) corta a live, mostra os cortes num painel e entrega para esta fila. Comandos que ela usa: `enviar-arquivo --corte`, `passar-cortes <canal>` (`--voltar` desfaz), `registrar-live` e `situacao-cortes <canal>` e `listar-cortes <canal>` (só leitura: o que saiu, o que está na fila e o link de cada corte).
+**Cortes feitos fora.** A [Máquina de Cortes](https://github.com/inematds/x4v-maquina-de-cortes) corta a live, mostra os cortes num painel e entrega para esta fila. Comandos que ela usa: `enviar-arquivo --corte`, `passar-cortes <canal>` (`--voltar` desfaz), `registrar-live` e `situacao-cortes <canal>` e `listar-cortes <canal>` (só leitura: o que saiu, o que está na fila e o link de cada corte).
 
 ## O processo, do início ao fim
 

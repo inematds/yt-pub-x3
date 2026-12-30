@@ -113,7 +113,7 @@ Cada canal tiene una ficha: `canais/<canal>.yaml`. El modelo comentado es `canai
 
 La cola es una base de datos: consúltela y modifíquela desde el panel o con los comandos, no directamente en el archivo. Un video ya publicado puede pasar a otro disco, con un acceso directo (enlace simbólico) en su lugar.
 
-**Cortes hechos fuera.** La [Máquina de Cortes](https://github.com/inematds/maquina-de-cortes/blob/main/README.es.md) corta el directo, muestra los cortes en un panel y los entrega a esta cola. Comandos que usa: `enviar-arquivo --corte`, `passar-cortes <canal>` (`--voltar` deshace), `registrar-live` y `situacao-cortes <canal>` (solo lectura: lo que salió y lo que está en la cola).
+**Cortes hechos fuera.** La [Máquina de Cortes](https://github.com/inematds/x4v-maquina-de-cortes/blob/main/README.es.md) corta el directo, muestra los cortes en un panel y los entrega a esta cola. Comandos que usa: `enviar-arquivo --corte`, `passar-cortes <canal>` (`--voltar` deshace), `registrar-live` y `situacao-cortes <canal>` (solo lectura: lo que salió y lo que está en la cola).
 
 ## El proceso, de principio a fin
 

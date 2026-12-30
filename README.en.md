@@ -113,7 +113,7 @@ Each channel has a record file: `canais/<canal>.yaml`. The commented template is
 
 The queue is a database: view and change it through the panel or the commands, not directly in the file. An already published video can be moved to another disk, with a shortcut (symbolic link) left in its place.
 
-**Cuts made elsewhere.** [Máquina de Cortes](https://github.com/inematds/maquina-de-cortes/blob/main/README.en.md) cuts the live stream, shows the cuts in a panel and delivers them to this queue. Commands it uses: `enviar-arquivo --corte`, `passar-cortes <canal>` (`--voltar` undoes it), `registrar-live` and `situacao-cortes <canal>` (read-only: what has gone out and what is in the queue).
+**Cuts made elsewhere.** [Máquina de Cortes](https://github.com/inematds/x4v-maquina-de-cortes/blob/main/README.en.md) cuts the live stream, shows the cuts in a panel and delivers them to this queue. Commands it uses: `enviar-arquivo --corte`, `passar-cortes <canal>` (`--voltar` undoes it), `registrar-live` and `situacao-cortes <canal>` (read-only: what has gone out and what is in the queue).
 
 ## The process, from start to finish
 
