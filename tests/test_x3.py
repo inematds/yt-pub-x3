@@ -1802,5 +1802,35 @@ class Agendadores(unittest.TestCase):
         self.assertFalse(self.a.parado('active', 'running'))
 
 
+class TestPonte(unittest.TestCase):
+    """Publicador em outra máquina: o comando é repassado e o hub daqui não sobe."""
+
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.t, True)
+        os.makedirs(f'{self.t}/.config/yt-pub-x3')
+        with open(f'{self.t}/alvo.py', 'w') as f:
+            f.write('import sys; print("PONTE", sys.argv[1:]); sys.exit(7)')
+        with open(f'{self.t}/.config/yt-pub-x3/ponte', 'w') as f:
+            f.write(f'{self.t}/alvo.py\n')
+        self.amb = {k: v for k, v in os.environ.items() if not k.startswith('X3_')} | {'HOME': self.t}
+
+    def rodar(self, arq, *args, **amb):
+        return subprocess.run([sys.executable, os.path.join(RAIZ, arq), *args], env={**self.amb, **amb}, capture_output=True, text=True, timeout=60)
+
+    def test_comando_vai_para_a_ponte(self):
+        r = self.rodar('yt-pub-x3', 'esperar', '12', '--segundos', '0')
+        self.assertEqual((r.returncode, r.stdout.strip()), (7, "PONTE ['esperar', '12', '--segundos', '0']"))
+
+    def test_hub_nao_sobe_com_a_ponte(self):
+        r = self.rodar('hub.py', '--once')
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('outra máquina', r.stderr)
+
+    def test_com_banco_proprio_a_ponte_e_ignorada(self):
+        r = self.rodar('yt-pub-x3', 'status', X3_DB=f'{self.t}/d.db', X3_CANAIS=self.t)
+        self.assertNotIn('PONTE', r.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -10,6 +10,12 @@ import sys
 import tempfile
 import time
 
+# Publicador em outra máquina: se este arquivo existe, o comando roda lá, pelo programa indicado nele.
+PONTE = os.path.expanduser('~/.config/yt-pub-x3/ponte')
+if os.path.isfile(PONTE) and not os.environ.get('X3_DB'):
+    with open(PONTE, encoding='utf-8') as f:
+        os.execv(sys.executable, [sys.executable, os.path.expanduser(f.read().strip()), *sys.argv[1:]])
+
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from lib import VERSION, canais as canais_mod, config, cortes, db, entrada, importar, metricool, midia, migrar  # noqa: E402
 

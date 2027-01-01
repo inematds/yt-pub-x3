@@ -109,6 +109,8 @@ def ciclo(con, faixas=None):
 
 
 def main():
+    if os.path.isfile(os.path.expanduser('~/.config/yt-pub-x3/ponte')) and not os.environ.get('X3_DB'):
+        sys.exit('o publicador é o de outra máquina (~/.config/yt-pub-x3/ponte): dois ao mesmo tempo publicariam em dobro')
     os.makedirs(os.path.dirname(config.db_path()), exist_ok=True)
     fd = os.open(config.db_path() + '.lock', os.O_RDWR | os.O_CREAT, 0o600)
     try:
